@@ -6,8 +6,8 @@ defineProps<{ title: string; subtitle?: string; eyebrow?: string; crumbs?: Crumb
 </script>
 
 <template>
-  <section class="relative isolate overflow-hidden bg-blue text-white">
-    <span class="stitch-frame" aria-hidden="true" />
+  <section class="relative isolate -mt-(--header-h) overflow-hidden bg-blue pt-(--header-h) text-white">
+    <span class="stitch-frame !top-(--header-h)" aria-hidden="true" />
     <div class="pointer-events-none absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-sky/40 blur-3xl" aria-hidden="true" />
     <div class="pointer-events-none absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-blue-900/70 blur-3xl" aria-hidden="true" />
 
@@ -19,7 +19,7 @@ defineProps<{ title: string; subtitle?: string; eyebrow?: string; crumbs?: Crumb
       <span class="mt-4 h-20 w-20 rotate-[-3deg] rounded-2xl bg-pink" />
     </div>
 
-    <div class="container-page py-16 md:py-24">
+    <div class="container-page !px-7 py-12 sm:!px-10 md:py-16">
       <Breadcrumb v-if="crumbs?.length" :items="crumbs" dark class="mb-6" />
       <p v-if="eyebrow" class="mb-2 font-semibold text-white/90">{{ eyebrow }}</p>
       <h1 class="balance !text-white">{{ title }}</h1>

@@ -4,7 +4,7 @@ export type IconName =
   | 'menu' | 'close' | 'check' | 'copy' | 'link' | 'phone' | 'mail' | 'pin' | 'calendar'
   | 'users' | 'heart' | 'arrow-right' | 'arrow-left' | 'chevron-right' | 'facebook'
   | 'message' | 'search' | 'info' | 'alert' | 'image' | 'leaf' | 'book' | 'shirt' | 'food'
-  | 'home' | 'flag' | 'external'
+  | 'home' | 'flag' | 'external' | 'gift' | 'megaphone' | 'play' | 'chevron-left' | 'chevron-down'
 
 defineProps<{ name: IconName; size?: number }>()
 
@@ -36,6 +36,11 @@ const paths: Record<IconName, string> = {
   home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
   flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.500 2 12 7zM12 7c3 0 5-1 5-2.500S14.500 2 12 7z',
+  megaphone: 'M3 10v4h4l9 5V5l-9 5zM19 9a4 4 0 0 1 0 6M7 14l1.500 6H11',
+  play: 'M8 5l11 7-11 7z',
+  'chevron-left': 'M15 6l-6 6 6 6',
+  'chevron-down': 'M6 9l6 6 6-6',
 }
 </script>
 

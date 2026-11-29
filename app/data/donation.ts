@@ -1,9 +1,6 @@
 // দান-সংক্রান্ত তথ্য। নম্বরগুলো আপনার দেওয়া, আমি কিছু বানাইনি। [ ] চিহ্নিত অংশ এখনো ফাঁকা।
 // প্রকাশের আগে নম্বরগুলো আরেকবার মিলিয়ে নিন: ভুল নম্বর মানে দাতার টাকা অন্য কারও কাছে যেতে পারে।
 
-/** true হলে এখনো placeholder আছে (কপি button নিষ্ক্রিয় দেখানো যাবে) */
-export const isPlaceholder = (value: string) => value.startsWith('[')
-
 export interface MobileBanking {
   id: 'bkash' | 'nagad' | 'rocket'
   name: string

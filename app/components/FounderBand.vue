@@ -3,7 +3,7 @@ import { founder } from '~/data/founder'
 </script>
 
 <template>
-  <section class="relative isolate overflow-hidden bg-blue text-white" aria-label="প্রতিষ্ঠাতার বার্তা">
+  <section v-if="isFilled(founder.shortQuote)" class="relative isolate overflow-hidden bg-blue text-white" aria-label="প্রতিষ্ঠাতার বার্তা">
     <span class="stitch-frame" aria-hidden="true" />
     <!-- সাজসজ্জা: নরম আলো, জ্যামিতিক আকার ও বিশাল উদ্ধৃতি-চিহ্ন -->
     <div class="pointer-events-none absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-sky/35 blur-3xl" aria-hidden="true" />

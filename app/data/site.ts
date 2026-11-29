@@ -36,11 +36,46 @@ export const site = {
   },
 } as const
 
+/** header-এর মেনু: বড় পর্দায় এক সারিতে, ছোট পর্দায় নিচে নামা তালিকায় */
 export const navItems: NavItem[] = [
   { label: 'হোম', to: '/' },
   { label: 'আমাদের সম্পর্কে', to: '/about' },
-  { label: 'প্রকল্প', to: '/projects' },
+  { label: 'কার্যক্রম', to: '/projects' },
+  { label: 'তহবিল', to: '/funds' },
+  { label: 'যুক্ত হোন', to: '/join' },
   { label: 'গ্যালারি', to: '/gallery' },
+  { label: 'ব্লগ', to: '/blog' },
   { label: 'টিম', to: '/team' },
   { label: 'যোগাযোগ', to: '/contact' },
+]
+
+export const footerColumns: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'মেনু',
+    items: [
+      { label: 'আমাদের সম্পর্কে', to: '/about' },
+      { label: 'কার্যক্রমসমূহ', to: '/projects' },
+      { label: 'তহবিলসমূহ', to: '/funds' },
+      { label: 'ব্লগ', to: '/blog' },
+      { label: 'গ্যালারি', to: '/gallery' },
+    ],
+  },
+  {
+    title: 'যুক্ত হোন',
+    items: [
+      { label: 'নিয়মিত দাতা', to: '/join?type=regular-donor' },
+      { label: 'দাতা সদস্য', to: '/join?type=donor-member' },
+      { label: 'স্বেচ্ছাসেবী', to: '/join?type=volunteer' },
+      { label: 'প্রচার সহযোগী', to: '/join?type=promoter' },
+    ],
+  },
+  {
+    title: 'অন্যান্য',
+    items: [
+      { label: 'যোগাযোগ', to: '/contact' },
+      { label: 'আমাদের টিম', to: '/team' },
+      { label: 'ব্যবহারের শর্ত', to: '/terms' },
+      { label: 'গোপনীয়তা নীতি', to: '/privacy' },
+    ],
+  },
 ]

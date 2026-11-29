@@ -9,13 +9,23 @@ export interface Slide {
   category: ProjectCategory
   title: string
   text: string
-  /** "বিস্তারিত দেখুন" বাটনের লিংক */
+  /** প্রথম বাটনের লিংক */
   href: string
+  /** প্রথম বাটনের লেখা (না দিলে "আরও জানুন") */
+  cta?: string
   image?: string
   imageAlt: string
 }
 
 export const slides: Slide[] = [
+  {
+    id: 'intro',
+    category: 'education',
+    title: 'ঐক্য, মানবতার পাশে',
+    text: 'একটি অলাভজনক স্বেচ্ছাসেবী সংগঠন। ২০১৫ সাল থেকে আমরা শিক্ষা, খাদ্য, বস্ত্র, দুর্যোগ সহায়তা ও স্বাবলম্বনের কাজে সুবিধাবঞ্চিত মানুষের পাশে আছি।',
+    href: '/about',
+    imageAlt: 'ঐক্যের স্বেচ্ছাসেবীদের ছবি',
+  },
   {
     id: 'eid',
     category: 'food',

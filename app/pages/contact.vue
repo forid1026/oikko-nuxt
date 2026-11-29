@@ -51,7 +51,7 @@ usePageSeo({
     <!-- মানচিত্র -->
     <section class="section section-alt">
       <div class="container-page">
-        <SectionHeading title="আমাদের অবস্থান" subtitle="তেঁতুলিয়া, পঞ্চগড়" accent="sky" />
+        <SectionHeading title="আমাদের অবস্থান" subtitle="তেঁতুলিয়া, পঞ্চগড়" />
         <!-- অবস্থান: Google Maps embed (API key লাগে না)। স্থান বদলাতে data/site.ts-এর mapsEmbed বদলান। -->
         <!-- মানচিত্র লোড হওয়া পর্যন্ত skeleton দেখায় -->
         <div class="card skeleton mt-10 overflow-hidden">

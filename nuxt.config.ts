@@ -2,11 +2,13 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 
-// content/projects/*.md থেকে প্রতিটি প্রকল্পের রাউট: prerender ও sitemap দুটোতেই লাগে
-const projectRoutes = readdirSync('content/projects')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => `/projects/${f.replace(/\.md$/, '')}`)
-const pageRoutes = ['/', '/about', '/projects', '/gallery', '/team', '/donate', '/contact']
+// content/{projects,blog}/*.md থেকে প্রতিটি লেখার রাউট: prerender ও sitemap দুটোতেই লাগে
+const contentRoutes = ['projects', 'blog'].flatMap((dir) =>
+  readdirSync(`content/${dir}`)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => `/${dir}/${f.replace(/\.md$/, '')}`),
+)
+const pageRoutes = ['/', '/about', '/projects', '/funds', '/gallery', '/blog', '/team', '/join', '/donate', '/contact', '/privacy', '/terms']
 
 // Nuxt 4: সোর্স কোড app/ ফোল্ডারে; content/, public/, server/ থাকে প্রজেক্টের রুটে।
 export default defineNuxtConfig({
@@ -63,9 +65,9 @@ export default defineNuxtConfig({
     quality: 80,
   },
 
-  // /projects/[slug] পেজগুলো sitemap-এ যোগ করা (static রাউটগুলো আপনাআপনি আসে)
+  // [slug] পেজগুলো sitemap-এ যোগ করা (static রাউটগুলো আপনাআপনি আসে)
   sitemap: {
-    urls: projectRoutes.map((loc) => ({ loc })),
+    urls: contentRoutes.map((loc) => ({ loc })),
     exclude: ['/404.html'],
   },
 
@@ -74,7 +76,8 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true, // /projects পেজের লিংক ধরে প্রতিটি /projects/<slug> তৈরি হবে
       failOnError: true,
-      routes: [...pageRoutes, ...projectRoutes, '/404.html'],
+      ignore: [/\?/], // /donate?fund=... এর মতো query-সহ লিংক আলাদা পেজ নয়
+      routes: [...pageRoutes, ...contentRoutes, '/404.html'],
     },
   },
 

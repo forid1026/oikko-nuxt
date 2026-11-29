@@ -1,6 +1,6 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
-// content/projects/<slug>.md-এর frontmatter-এর গঠন (ধাপ ৩-এ নমুনা ফাইল আসবে)
+// content/projects/<slug>.md ও content/blog/<slug>.md-এর frontmatter-এর গঠন
 export default defineContentConfig({
   collections: {
     projects: defineCollection({
@@ -26,6 +26,18 @@ export default defineContentConfig({
         order: z.number().default(0),
         // true হলে হোমের "আমাদের কাজ" carousel-এ আসে
         featured: z.boolean().default(false),
+      }),
+    }),
+    posts: defineCollection({
+      type: 'page',
+      source: 'blog/*.md',
+      schema: z.object({
+        title: z.string(),
+        summary: z.string(),
+        // "YYYY-MM-DD", উদ্ধৃতি-চিহ্নের ভেতরে লিখতে হবে
+        publishedAt: z.string(),
+        topic: z.string(),
+        cover: z.string().optional(),
       }),
     }),
   },

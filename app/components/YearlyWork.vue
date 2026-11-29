@@ -2,8 +2,8 @@
 import { categories } from '~/data/categories'
 import type { ProjectItem } from '~/types/project'
 
-// "বছর ধরে আমাদের কাজ": প্রকল্পের date থেকে বছর বের করে ট্যাব বানায়। হাতে লেখা কোনো তালিকা নেই,
-// নতুন বছরের প্রকল্প যোগ করলে নতুন ট্যাব নিজে থেকেই আসে। কোনো প্রকল্পে বছর না থাকলে সেটি এখানে আসে না।
+// "বছর ধরে আমাদের কাজ": কার্যক্রমের date থেকে বছর বের করে ট্যাব বানায়। হাতে লেখা কোনো তালিকা নেই,
+// নতুন বছরের কার্যক্রম যোগ করলে নতুন ট্যাব নিজে থেকেই আসে। কোনো কার্যক্রমে বছর না থাকলে সেটি এখানে আসে না।
 const props = defineProps<{ projects: ProjectItem[] }>()
 
 const byYear = computed(() => {
@@ -37,7 +37,7 @@ function onKey(e: KeyboardEvent) {
 <template>
   <section v-if="years.length" class="section" aria-labelledby="yearly-title">
     <div class="container-page">
-      <SectionHeading id="yearly-title" eyebrow="বছরের পর বছর" title="বছর ধরে আমাদের কাজ" accent="blue" />
+      <SectionHeading id="yearly-title" title="বছর ধরে আমাদের কাজ" />
 
       <div class="mt-10 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="বছর বেছে নিন" @keydown="onKey">
         <button
@@ -60,7 +60,7 @@ function onKey(e: KeyboardEvent) {
       <div id="year-panel" role="tabpanel" :aria-labelledby="`year-tab-${active}`" class="mt-6">
         <p class="text-lg">
           <span class="font-semibold text-blue">{{ toBn(active ?? 0) }}</span> সালে
-          <span class="font-semibold">{{ toBn(items.length) }}টি</span> প্রকল্প<span v-if="total > 0">, মোট উপকারভোগী
+          <span class="font-semibold">{{ toBn(items.length) }}টি</span> কার্যক্রম<span v-if="total > 0">, মোট উপকারভোগী
             <span class="font-semibold text-green-700">{{ formatBn(total) }}</span> জন</span>।
         </p>
 
@@ -73,7 +73,7 @@ function onKey(e: KeyboardEvent) {
         </div>
 
         <div class="mt-8 text-center">
-          <NuxtLink to="/projects" class="btn btn-outline">সব প্রকল্প দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+          <NuxtLink to="/projects" class="btn btn-outline">সব কার্যক্রম দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
         </div>
       </div>
     </div>
