@@ -20,7 +20,7 @@ const goHome = () => clearError({ redirect: '/' })
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" class="btn btn-primary" @click="goHome"><AppIcon name="home" :size="18" /> হোমে ফিরে যান</button>
-          <NuxtLink to="/projects" class="btn btn-outline" @click="clearError()">আমাদের প্রকল্প দেখুন</NuxtLink>
+          <NuxtLink to="/projects" class="btn btn-outline" @click="clearError()">আমাদের কার্যক্রম দেখুন</NuxtLink>
         </div>
       </div>
     </section>

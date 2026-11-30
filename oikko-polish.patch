@@ -1,0 +1,3526 @@
+diff --git a/README.md b/README.md
+index 8cdcc4f..90dfd4c 100644
+--- a/README.md
++++ b/README.md
+@@ -26,10 +26,11 @@ app/                 সোর্স কোড (Nuxt 4)
+   components/        UI component
+   composables/       useReveal, useCountUp, useCopy, useProjectFilter, useLightbox, useBnNumber, usePageSeo
+   dev-pages/         font-test.vue (শুধু dev-এ /dev/font-test, production build-এ নেই)
+-  data/              site.ts, team.ts, gallery.ts, donation.ts, categories.ts
++  data/              site.ts, funds.ts, join.ts, team.ts, gallery.ts, donation.ts, categories.ts
+   layouts/ pages/    লেআউট ও পেজ
+   assets/css/main.css  রঙ, ফন্ট (@theme) ও সাধারণ স্টাইল
+ content/projects/    প্রতিটি প্রকল্প একটি .md ফাইল
++content/blog/        প্রতিটি ব্লগ লেখা একটি .md ফাইল
+ public/              logo.png, robots.txt ও ছবি (public/img/...)
+ ```
+ 
+@@ -46,15 +47,36 @@ public/              logo.png, robots.txt ও ছবি (public/img/...)
+ 
+ নতুন ফাইল যোগ করলে প্রকল্পের পেজ, প্রকল্পের তালিকা, sitemap ও "আগের/পরের" লিংক নিজে থেকেই হালনাগাদ হয়।
+ 
++## নতুন ব্লগ লেখা যোগ করা
++
++`content/blog/` ফোল্ডারে নতুন `.md` ফাইল বানান (ফাইলের নামই URL)। frontmatter-এ লাগবে `title`, `summary`, `publishedAt` (উদ্ধৃতির ভেতরে, যেমন `"2026-12-01"`), `topic`; ছবি থাকলে `cover`।
++
++## খালি তথ্য
++
++`[ ... ]` দিয়ে শুরু হওয়া কোনো মান প্রকাশিত পেজে দেখানো হয় না; সংশ্লিষ্ট কার্ড বা অংশ লুকানো থাকে। আসল তথ্য বসালেই দেখা যাবে।
++
++| অংশ | কখন দেখাবে |
++| --- | --- |
++| হোমের ভিডিও | `app/data/videos.ts`-এ `youtubeId` দিলে (dev-এ সবসময়) |
++| উদ্যোগ ও সহযোগীর লোগো | `app/data/partners.ts`-এ যোগ করলে |
++| প্রতিষ্ঠাতার বার্তা ও কথা | `app/data/founder.ts` পূরণ করলে |
++| মাইলফলক | বছর ও শিরোনাম দিলে |
++
++## দান যেভাবে কাজ করে
++
++সাইটে payment gateway নেই। হোমের ফর্ম থেকে তহবিল ও অঙ্ক নিয়ে `/donate` পেজ খোলে; দাতা নিজের অ্যাপে টাকা পাঠিয়ে ট্রানজেকশন আইডি জানান। Formspree ID না থাকলে সব ফর্ম দর্শকের ইমেইল অ্যাপ খোলে।
++
+ ## নম্বর ও তথ্য বদলানো
+ 
+ - **দানের নম্বর ও ব্যাংকের তথ্য:** `app/data/donation.ts`
+ - **ঠিকানা, ফোন, ইমেইল, ফেসবুক লিংক, মেনু:** `app/data/site.ts`
+ - **টিমের সদস্য:** `app/data/team.ts`। নতুন সদস্য যোগ করতে একটি লাইন যোগ করুন, `group` (`founder`/`executive`/`member`) ও `order` দেখে পেজ আপনাআপনি সাজে। সদস্য ১২ জনের বেশি হলে সার্চ ও "আরও দেখুন" নিজে থেকেই আসে। ছবি `public/img/team/`-এ রেখে `photo:` দিন।
+ - **প্রতিষ্ঠাতার কথা:** `app/data/founder.ts` (শুধু লেখা বদলালেই /about ও হোম বদলায়)
++- **দানের তহবিল:** `app/data/funds.ts` (যে তহবিলের আলাদা হিসাব রাখেন না, সেটি মুছুন)
++- **যুক্ত হওয়ার ধরন:** `app/data/join.ts`
+ - **হোমের hero slider:** `app/data/slides.ts` (ছবি `public/img/slides/`-এ)
+ - **মাইলফলক:** `app/data/milestones.ts` (সর্বোচ্চ ১০টি স্লাইডারে, বেশি হলে "সব মাইলফলক" বাটন)
+-- **হোমের "আমাদের কাজ" carousel:** প্রকল্পের ফাইলে `featured: true` দিলে আসে
++- **হোমের "চলমান কার্যক্রম" carousel:** `status: ongoing` ও `featured: true` দিলে আসে
+ - **গ্যালারির ছবি:** `app/data/gallery.ts` (ছবি `public/img/gallery/`-এ)
+ 
+ দানের নম্বর পাতায় বাংলা অঙ্কে দেখায়, কিন্তু "কপি" করলে ইংরেজি অঙ্ক যায় (`copyValue`), যাতে ব্যাংকিং অ্যাপে সরাসরি পেস্ট করা যায়।
+@@ -70,7 +92,7 @@ public/              logo.png, robots.txt ও ছবি (public/img/...)
+ formspreeEndpoint: 'https://formspree.io/f/আপনার_ID',
+ ```
+ 
+-ID না বসানো পর্যন্ত ফর্ম কিছু পাঠায় না, দর্শককে সরাসরি ইমেইল করতে বলে।
++ID না বসানো পর্যন্ত ফর্ম দর্শকের ইমেইল অ্যাপে লেখা বসিয়ে খোলে; দর্শককে নিজে Send চাপতে হয়।
+ 
+ ## ডিপ্লয়
+ 
+@@ -101,6 +123,11 @@ ID না বসানো পর্যন্ত ফর্ম কিছু পা
+ - [ ] `app/data/founder.ts`: প্রতিষ্ঠাতার উক্তি ও তিনটি অনুচ্ছেদ (কাঁচা উত্তর দিলে সম্পাদনা করে দেওয়া হবে)
+ - [ ] `app/data/milestones.ts`: ৬–৮টি মাইলফলকের বছর, শিরোনাম ও লেখা
+ - [ ] `app/data/slides.ts`: hero slider-এর আসল ছবি
++- [ ] `app/data/funds.ts`: তহবিলের তালিকা যাচাই ও ছবি
++- [ ] `app/data/join.ts`: যুক্ত হওয়ার ধরন যাচাই
++- [ ] `app/data/videos.ts`: YouTube ভিডিওর ID
++- [ ] `app/pages/privacy.vue`, `terms.vue`: খসড়া নীতি যাচাই
++- [ ] `content/blog/*.md`: শুরুর তিনটি নির্দেশিকা যাচাই
+ - [ ] `app/data/team.ts`: নামের বানান যাচাই (বিশেষ করে "Sheikh Faird"), বাকি সদস্য, ছবি
+ - [ ] প্রকল্পের `date` এমন ফরম্যাটে দিন, যাতে বছর বোঝা যায় (যেমন `2024-03-15`)
+ - [ ] `public/og-default.png` (১২০০×৬৩০, ঐচ্ছিক): বানালে `app/data/site.ts`-এর `ogImage` বদলান
+diff --git a/app/app.vue b/app/app.vue
+index 03356e0..f8eacfa 100644
+--- a/app/app.vue
++++ b/app/app.vue
+@@ -1,7 +1,3 @@
+-<script setup lang="ts">
+-// ধাপ ২-এ layouts/default.vue (header + footer) যুক্ত হবে
+-</script>
+-
+ <template>
+   <NuxtLayout>
+     <NuxtPage />
+diff --git a/app/assets/css/main.css b/app/assets/css/main.css
+index 8ae1863..e244bd9 100644
+--- a/app/assets/css/main.css
++++ b/app/assets/css/main.css
+@@ -43,9 +43,18 @@
+   --font-sans: 'Bn Digits', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+   --font-display: 'Bn Digits', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+ 
+-  --radius-card: 20px;
+-  --shadow-card: 0 10px 30px -12px rgba(6, 79, 128, 0.18);
+-  --shadow-card-hover: 0 18px 36px -14px rgba(6, 79, 128, 0.28);
++  --radius-card: 14px;
++  --shadow-card: 0 10px 30px -16px rgba(6, 79, 128, 0.22);
++  --shadow-card-hover: 0 18px 36px -16px rgba(6, 79, 128, 0.32);
++}
++
++:root {
++  --header-h: 4.75rem; /* ভাসমান header-এর মোট উচ্চতা (উপরের ফাঁকসহ) */
++}
++@media (min-width: 768px) {
++  :root {
++    --header-h: 5.75rem;
++  }
+ }
+ 
+ /* ---------- বেস ---------- */
+@@ -58,7 +67,7 @@
+     font-feature-settings: 'liga' 1, 'calt' 1;
+     font-synthesis: none; /* নকল bold/italic নয়: বাংলা অক্ষর ভাঙে */
+     scroll-behavior: smooth;
+-    scroll-padding-top: 5rem; /* sticky header-এর নিচে anchor লুকাবে না */
++    scroll-padding-top: calc(var(--header-h) + 0.5rem); /* sticky header-এর নিচে anchor লুকাবে না */
+     -webkit-text-size-adjust: 100%;
+   }
+ 
+@@ -144,9 +153,9 @@
+     box-shadow: var(--shadow-card-hover);
+   }
+ 
+-  /* বাটন: pill আকার */
++  /* বাটন: হালকা গোল কোণ */
+   .btn {
+-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold;
++    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold;
+     transition:
+       background-color 200ms ease,
+       color 200ms ease,
+@@ -175,6 +184,32 @@
+   .btn-donate:hover {
+     @apply bg-yellow;
+   }
++  .btn:disabled {
++    cursor: not-allowed;
++    opacity: 0.65;
++  }
++
++  /* ফর্মের ঘর: সব ফর্মে একই চেহারা */
++  .field {
++    @apply mt-1 w-full rounded-lg border border-blue/20 bg-white px-3.5 py-2.5 text-navy outline-none;
++  }
++  input.field,
++  select.field {
++    height: 3rem;
++  }
++  .field:focus {
++    border-color: var(--color-blue);
++    box-shadow: 0 0 0 3px rgba(42, 167, 224, 0.45);
++  }
++  .field[aria-invalid='true'] {
++    border-color: var(--color-pink);
++  }
++
++  /* কাঁথার ফোঁড়: সেকশনের পেছনে খুব হালকা নকশা */
++  .bg-kantha {
++    background-color: var(--color-surface);
++    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23064f80' stroke-opacity='.09' stroke-width='1.5' stroke-dasharray='5 4'%3E%3Cpath d='M36 4 68 36 36 68 4 36Z'/%3E%3Cpath d='M36 20 52 36 36 52 20 36Z'/%3E%3C/svg%3E");
++  }
+ 
+   /* পাঁচ রঙের gradient bar — পুরো সাইটে সর্বোচ্চ একবার */
+   .gradient-bar {
+diff --git a/app/components/AppIcon.vue b/app/components/AppIcon.vue
+index 9309b45..c62f7ca 100644
+--- a/app/components/AppIcon.vue
++++ b/app/components/AppIcon.vue
+@@ -4,7 +4,7 @@ export type IconName =
+   | 'menu' | 'close' | 'check' | 'copy' | 'link' | 'phone' | 'mail' | 'pin' | 'calendar'
+   | 'users' | 'heart' | 'arrow-right' | 'arrow-left' | 'chevron-right' | 'facebook'
+   | 'message' | 'search' | 'info' | 'alert' | 'image' | 'leaf' | 'book' | 'shirt' | 'food'
+-  | 'home' | 'flag' | 'external'
++  | 'home' | 'flag' | 'external' | 'gift' | 'megaphone' | 'play' | 'chevron-left' | 'chevron-down'
+ 
+ defineProps<{ name: IconName; size?: number }>()
+ 
+@@ -36,6 +36,11 @@ const paths: Record<IconName, string> = {
+   home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+   flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
+   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
++  gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.500 2 12 7zM12 7c3 0 5-1 5-2.500S14.500 2 12 7z',
++  megaphone: 'M3 10v4h4l9 5V5l-9 5zM19 9a4 4 0 0 1 0 6M7 14l1.500 6H11',
++  play: 'M8 5l11 7-11 7z',
++  'chevron-left': 'M15 6l-6 6 6 6',
++  'chevron-down': 'M6 9l6 6 6-6',
+ }
+ </script>
+ 
+diff --git a/app/components/CardCarousel.vue b/app/components/CardCarousel.vue
+new file mode 100644
+index 0000000..9e5465d
+--- /dev/null
++++ b/app/components/CardCarousel.vue
+@@ -0,0 +1,63 @@
++<script setup lang="ts" generic="T">
++// কার্ড carousel: ডেস্কটপে ৩টি, ট্যাবলেটে ২টি, মোবাইলে ১.২টি। scroll-snap (টাচে swipe), পাশে তীর বাটন।
++const props = defineProps<{ items: T[]; label: string; itemKey: (item: T) => string }>()
++
++const track = ref<HTMLElement | null>(null)
++const atStart = ref(true)
++const atEnd = ref(false)
++
++function update() {
++  const el = track.value
++  if (!el) return
++  atStart.value = el.scrollLeft <= 4
++  atEnd.value = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4
++}
++function scrollByCard(dir: 1 | -1) {
++  const el = track.value
++  const card = el?.firstElementChild as HTMLElement | undefined
++  if (!el || !card) return
++  el.scrollBy({ left: dir * (card.offsetWidth + 20), behavior: 'smooth' })
++}
++
++onMounted(() => {
++  update()
++  window.addEventListener('resize', update)
++})
++onBeforeUnmount(() => window.removeEventListener('resize', update))
++watch(() => props.items.length, () => nextTick(update))
++
++const arrow =
++  'absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-blue/20 bg-white text-blue shadow-card hover:bg-blue hover:text-white disabled:pointer-events-none disabled:opacity-0'
++</script>
++
++<template>
++  <div class="relative" role="region" aria-roledescription="carousel" :aria-label="label">
++    <div ref="track" class="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 py-4 sm:scroll-px-6 sm:px-6" tabindex="0" @scroll.passive="update">
++      <div
++        v-for="(item, i) in items"
++        :key="itemKey(item)"
++        class="w-[83%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc((100%-40px)/3)]"
++        role="group"
++        aria-roledescription="slide"
++        :aria-label="`${toBn(i + 1)} / ${toBn(items.length)}`"
++      >
++        <slot :item="item" />
++      </div>
++    </div>
++    <button type="button" :class="[arrow, 'left-0']" :disabled="atStart" aria-label="আগেরটি দেখুন" @click="scrollByCard(-1)">
++      <AppIcon name="chevron-left" />
++    </button>
++    <button type="button" :class="[arrow, 'right-0']" :disabled="atEnd" aria-label="পরেরটি দেখুন" @click="scrollByCard(1)">
++      <AppIcon name="chevron-right" />
++    </button>
++  </div>
++</template>
++
++<style scoped>
++.no-scrollbar {
++  scrollbar-width: none;
++}
++.no-scrollbar::-webkit-scrollbar {
++  display: none;
++}
++</style>
+diff --git a/app/components/ContactForm.vue b/app/components/ContactForm.vue
+index 3501491..e18504c 100644
+--- a/app/components/ContactForm.vue
++++ b/app/components/ContactForm.vue
+@@ -1,21 +1,15 @@
+ <script setup lang="ts">
+-import { site } from '~/data/site'
+-
+-// Formspree-তে POST করে। endpoint-এ [YOUR_ID] থাকলে কিছু পাঠায় না (README দেখুন)।
++// পাঠানোর পথ composables/useFormSubmit.ts-এ (Formspree, না থাকলে ইমেইল অ্যাপ)।
+ const form = reactive({ name: '', contact: '', subject: '', message: '', _gotcha: '' })
+ const errors = reactive<Record<'name' | 'contact' | 'subject' | 'message', string>>({ name: '', contact: '', subject: '', message: '' })
+-const status = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+-const errorMessage = ref('')
+-
+-const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+-const phoneRe = /^[+]?[\d০-৯\s-]{10,15}$/
++const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
+ 
+ function validate() {
+   errors.name = form.name.trim().length < 2 ? 'অনুগ্রহ করে আপনার নাম লিখুন।' : ''
+   const c = form.contact.trim()
+   errors.contact = !c
+     ? 'ইমেইল বা ফোন নম্বর দিন, যেন আপনাকে উত্তর দিতে পারি।'
+-    : emailRe.test(c) || phoneRe.test(c)
++    : isContact(c)
+       ? ''
+       : 'সঠিক ইমেইল বা ফোন নম্বর লিখুন।'
+   errors.subject = form.subject.trim().length < 3 ? 'বিষয় লিখুন।' : ''
+@@ -23,63 +17,34 @@ function validate() {
+   return !Object.values(errors).some(Boolean)
+ }
+ 
+-async function submit() {
++function submit() {
+   if (!validate()) return
+-  // honeypot ভরা থাকলে এটি বট। সফল দেখিয়ে চুপচাপ বাদ দিই।
+-  if (form._gotcha) {
+-    status.value = 'success'
+-    return
+-  }
+-  if (site.formspreeEndpoint.includes('[YOUR_ID]')) {
+-    status.value = 'error'
+-    errorMessage.value = `ফর্মটি এখনো চালু হয়নি। অনুগ্রহ করে সরাসরি ${site.email} ঠিকানায় ইমেইল করুন।`
+-    return
+-  }
+-  status.value = 'sending'
+-  try {
+-    await $fetch(site.formspreeEndpoint, {
+-      method: 'POST',
+-      headers: { Accept: 'application/json' },
+-      body: { name: form.name, contact: form.contact, subject: form.subject, message: form.message, _gotcha: form._gotcha },
+-    })
+-    status.value = 'success'
+-    Object.assign(form, { name: '', contact: '', subject: '', message: '', _gotcha: '' })
+-  } catch {
+-    status.value = 'error'
+-    errorMessage.value = `বার্তা পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা ${site.email} ঠিকানায় ইমেইল করুন।`
+-  }
++  send(form.subject.trim(), { 'নাম': form.name, 'যোগাযোগ': form.contact, 'বিষয়': form.subject, 'বার্তা': form.message }, form._gotcha)
+ }
+-
+-const field = 'mt-1 w-full rounded-2xl border border-blue/20 bg-white px-4 py-3 outline-none transition focus:border-blue focus:ring-2 focus:ring-sky'
+ </script>
+ 
+ <template>
+-  <div v-if="status === 'success'" class="card p-8 text-center" role="status">
+-    <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-700 text-white"><AppIcon name="check" :size="28" /></span>
+-    <h3>ধন্যবাদ!</h3>
+-    <p class="mt-2 text-navy/80">আপনার বার্তা পেয়েছি। শীঘ্রই আপনার সাথে যোগাযোগ করব।</p>
+-    <button type="button" class="btn btn-outline mt-6" @click="status = 'idle'">আরেকটি বার্তা পাঠান</button>
+-  </div>
++  <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
+ 
+-  <form v-else class="card space-y-5 p-6 md:p-8" novalidate @submit.prevent="submit">
++  <form v-else class="card space-y-4 p-5 md:p-7" novalidate @submit.prevent="submit">
+     <div>
+       <label for="cf-name" class="font-semibold">আপনার নাম</label>
+-      <input id="cf-name" v-model="form.name" type="text" autocomplete="name" :class="field" :aria-invalid="!!errors.name" aria-describedby="cf-name-err" />
++      <input id="cf-name" v-model="form.name" type="text" autocomplete="name" class="field" :aria-invalid="!!errors.name" aria-describedby="cf-name-err" />
+       <p id="cf-name-err" class="mt-1 text-sm text-pink" role="alert">{{ errors.name }}</p>
+     </div>
+     <div>
+       <label for="cf-contact" class="font-semibold">ইমেইল বা ফোন নম্বর</label>
+-      <input id="cf-contact" v-model="form.contact" type="text" autocomplete="email" :class="field" :aria-invalid="!!errors.contact" aria-describedby="cf-contact-err" />
++      <input id="cf-contact" v-model="form.contact" type="text" autocomplete="email" class="field" :aria-invalid="!!errors.contact" aria-describedby="cf-contact-err" />
+       <p id="cf-contact-err" class="mt-1 text-sm text-pink" role="alert">{{ errors.contact }}</p>
+     </div>
+     <div>
+       <label for="cf-subject" class="font-semibold">বিষয়</label>
+-      <input id="cf-subject" v-model="form.subject" type="text" :class="field" :aria-invalid="!!errors.subject" aria-describedby="cf-subject-err" />
++      <input id="cf-subject" v-model="form.subject" type="text" class="field" :aria-invalid="!!errors.subject" aria-describedby="cf-subject-err" />
+       <p id="cf-subject-err" class="mt-1 text-sm text-pink" role="alert">{{ errors.subject }}</p>
+     </div>
+     <div>
+       <label for="cf-message" class="font-semibold">বার্তা</label>
+-      <textarea id="cf-message" v-model="form.message" rows="5" :class="field" :aria-invalid="!!errors.message" aria-describedby="cf-message-err" />
++      <textarea id="cf-message" v-model="form.message" rows="5" class="field" :aria-invalid="!!errors.message" aria-describedby="cf-message-err" />
+       <p id="cf-message-err" class="mt-1 text-sm text-pink" role="alert">{{ errors.message }}</p>
+     </div>
+ 
+@@ -89,8 +54,6 @@ const field = 'mt-1 w-full rounded-2xl border border-blue/20 bg-white px-4 py-3
+       <input id="cf-gotcha" v-model="form._gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+     </div>
+ 
+-    <p v-if="status === 'error'" class="rounded-2xl bg-pink/10 p-4 text-pink" role="alert">{{ errorMessage }}</p>
+-
+     <button type="submit" class="btn btn-primary w-full sm:w-auto" :disabled="status === 'sending'">
+       <AppIcon name="mail" :size="18" /> {{ status === 'sending' ? 'পাঠানো হচ্ছে…' : 'বার্তা পাঠান' }}
+     </button>
+diff --git a/app/components/DonationCard.vue b/app/components/DonationCard.vue
+index 4c18b97..7df2962 100644
+--- a/app/components/DonationCard.vue
++++ b/app/components/DonationCard.vue
+@@ -1,7 +1,7 @@
+ <script setup lang="ts">
+-import { isPlaceholder, type BankField } from '~/data/donation'
++import type { BankField } from '~/data/donation'
+ 
+-// দানের তথ্যের card: প্রতিটি সারির পাশে "কপি" button। placeholder থাকলে কপি button দেখায় না।
++// দানের তথ্যের card: প্রতিটি সারির পাশে "কপি" button।
+ defineProps<{ title: string; tone: 'pink' | 'orange' | 'blue'; rows: BankField[] }>()
+ 
+ // সম্পূর্ণ class নাম, যাতে Tailwind খুঁজে পায়। সাদা লেখা শুধু গাঢ় রঙে।
+@@ -16,9 +16,9 @@ const headerTone = { pink: 'bg-pink text-white', orange: 'bg-orange text-navy',
+       <div v-for="row in rows" :key="row.label" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+         <div class="min-w-0">
+           <dt class="text-sm text-navy/70">{{ row.label }}</dt>
+-          <dd class="break-words text-lg font-semibold" :class="isPlaceholder(row.value) ? 'text-pink' : ''">{{ row.value }}</dd>
++          <dd class="break-words text-lg font-semibold">{{ row.value }}</dd>
+         </div>
+-        <CopyButton v-if="!isPlaceholder(row.copyValue ?? row.value)" :text="row.copyValue ?? row.value" :label="`${row.label} কপি করুন`" />
++        <CopyButton :text="row.copyValue ?? row.value" :label="`${row.label} কপি করুন`" />
+       </div>
+     </dl>
+   </article>
+diff --git a/app/components/DonationConfirm.vue b/app/components/DonationConfirm.vue
+new file mode 100644
+index 0000000..d7b69d8
+--- /dev/null
++++ b/app/components/DonationConfirm.vue
+@@ -0,0 +1,132 @@
++<script setup lang="ts">
++import { mobileBanking } from '~/data/donation'
++import { findFund, funds, quickAmounts } from '~/data/funds'
++
++// দানের পুরো পথ: ১) তহবিল ও অঙ্ক বেছে নিন ২) নিজের অ্যাপ থেকে টাকা পাঠান ৩) ট্রানজেকশন আইডি জানান।
++// এই সাইটে কোনো টাকা লেনদেন হয় না।
++const route = useRoute()
++const draftContact = useState('donor-contact', () => '')
++
++const form = reactive({ fund: 'general', amount: '', method: 'bkash', name: '', contact: draftContact.value, trx: '', _gotcha: '' })
++const errors = reactive({ amount: '', contact: '', trx: '' })
++const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
++
++// static সাইটে server query জানে না, তাই mount-এর পরে URL থেকে মান বসে
++function fromRoute() {
++  const f = findFund(route.query.fund)
++  if (f) form.fund = f.slug
++  const a = typeof route.query.amount === 'string' ? parseAmount(route.query.amount) : null
++  if (a !== null) form.amount = String(a)
++}
++onMounted(fromRoute)
++watch(() => route.query, fromRoute)
++
++const methods = [...mobileBanking.map((m) => ({ id: m.id as string, name: m.name })), { id: 'bank', name: 'ব্যাংক' }]
++const mobile = computed(() => mobileBanking.find((m) => m.id === form.method))
++const amount = computed(() => parseAmount(form.amount))
++
++function submit() {
++  errors.amount = amount.value === null ? 'কত টাকা পাঠিয়েছেন, লিখুন।' : ''
++  errors.contact = isContact(form.contact) ? '' : 'সঠিক মোবাইল নম্বর বা ইমেইল লিখুন।'
++  errors.trx = form.trx.trim().length < 4 ? 'ট্রানজেকশন আইডি বা ব্যাংকের রেফারেন্স লিখুন।' : ''
++  if (errors.amount || errors.contact || errors.trx) return
++  send(
++    'দান নিশ্চিতকরণ',
++    {
++      'তহবিল': findFund(form.fund)?.title ?? '',
++      'পরিমাণ (টাকা)': String(amount.value),
++      'মাধ্যম': methods.find((m) => m.id === form.method)?.name ?? '',
++      'ট্রানজেকশন আইডি': form.trx,
++      'নাম': form.name || 'নাম প্রকাশে অনিচ্ছুক',
++      'যোগাযোগ': form.contact,
++    },
++    form._gotcha,
++  )
++}
++</script>
++
++<template>
++  <div>
++    <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
++
++    <form v-else class="grid items-start gap-6 lg:grid-cols-2" novalidate @submit.prevent="submit">
++      <div class="card space-y-5 p-5 md:p-7">
++        <h2 class="!text-2xl">১. টাকা পাঠান</h2>
++        <div>
++          <label for="d-fund" class="font-semibold">তহবিল</label>
++          <select id="d-fund" v-model="form.fund" class="field">
++            <option v-for="f in funds" :key="f.slug" :value="f.slug">{{ f.title }}</option>
++          </select>
++          <p class="mt-1 text-sm text-navy/75">{{ findFund(form.fund)?.summary }}</p>
++        </div>
++        <div>
++          <label for="d-amount" class="font-semibold">পরিমাণ (টাকা)</label>
++          <input id="d-amount" v-model="form.amount" type="text" inputmode="numeric" class="field" placeholder="৳ ৫০০" :aria-invalid="!!errors.amount" aria-describedby="d-amount-err" />
++          <p id="d-amount-err" class="text-sm text-pink" role="alert">{{ errors.amount }}</p>
++          <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="দ্রুত অঙ্ক বেছে নিন">
++            <button
++              v-for="q in quickAmounts"
++              :key="q"
++              type="button"
++              class="cursor-pointer rounded-lg border px-3 py-1.5 font-semibold"
++              :class="amount === q ? 'border-blue bg-blue text-white' : 'border-blue/20 bg-white text-blue hover:border-blue'"
++              :aria-pressed="amount === q"
++              @click="form.amount = String(q)"
++            >
++              ৳{{ formatBn(q) }}
++            </button>
++          </div>
++        </div>
++        <fieldset>
++          <legend class="font-semibold">মাধ্যম</legend>
++          <div class="mt-2 grid grid-cols-4 gap-2">
++            <label
++              v-for="m in methods"
++              :key="m.id"
++              class="cursor-pointer rounded-lg border-2 px-2 py-2 text-center font-semibold has-focus-visible:outline-3 has-focus-visible:outline-sky-700"
++              :class="form.method === m.id ? 'border-blue bg-surface text-blue' : 'border-blue/15 bg-white'"
++            >
++              <input v-model="form.method" type="radio" name="method" :value="m.id" class="sr-only" />
++              {{ m.name }}
++            </label>
++          </div>
++        </fieldset>
++        <div class="rounded-xl border-2 border-dashed border-blue/30 bg-surface p-4" aria-live="polite">
++          <template v-if="mobile">
++            <p class="text-sm text-navy/75">{{ mobile.name }} নম্বর<template v-if="isFilled(mobile.accountType)"> ({{ mobile.accountType }})</template></p>
++            <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
++              <p class="text-2xl font-bold text-blue">{{ mobile.number }}</p>
++              <CopyButton :key="mobile.id" :text="mobile.copyValue" label="নম্বর কপি" />
++            </div>
++          </template>
++          <p v-else>ব্যাংকের অ্যাকাউন্টের তথ্য <a href="#bank" class="font-semibold text-blue underline underline-offset-4">নিচে দেওয়া আছে</a>।</p>
++        </div>
++      </div>
++
++      <div class="card space-y-4 p-5 md:p-7">
++        <h2 class="!text-2xl">২. আমাদের জানান</h2>
++        <p class="text-navy/80">টাকা পাঠানোর পর নিচের তথ্য দিন, যেন আমরা আপনার দানটি মিলিয়ে দেখতে পারি।</p>
++        <div>
++          <label for="d-trx" class="font-semibold">ট্রানজেকশন আইডি</label>
++          <input id="d-trx" v-model="form.trx" type="text" autocomplete="off" class="field" :aria-invalid="!!errors.trx" aria-describedby="d-trx-err" />
++          <p id="d-trx-err" class="text-sm text-pink" role="alert">{{ errors.trx }}</p>
++        </div>
++        <div>
++          <label for="d-name" class="font-semibold">আপনার নাম (ঐচ্ছিক)</label>
++          <input id="d-name" v-model="form.name" type="text" autocomplete="name" class="field" />
++        </div>
++        <div>
++          <label for="d-contact" class="font-semibold">মোবাইল বা ইমেইল</label>
++          <input id="d-contact" v-model="form.contact" type="text" class="field" :aria-invalid="!!errors.contact" aria-describedby="d-contact-err" />
++          <p id="d-contact-err" class="text-sm text-pink" role="alert">{{ errors.contact }}</p>
++        </div>
++        <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
++          <label for="d-gotcha">এই ঘরটি ফাঁকা রাখুন</label>
++          <input id="d-gotcha" v-model="form._gotcha" type="text" tabindex="-1" autocomplete="off" />
++        </div>
++        <button type="submit" class="btn btn-primary w-full" :disabled="status === 'sending'">{{ status === 'sending' ? 'পাঠানো হচ্ছে…' : 'দানের তথ্য পাঠান' }}</button>
++        <p class="text-sm text-navy/75">PIN, OTP বা পাসওয়ার্ড কখনো লিখবেন না। আমাদের এগুলো লাগে না।</p>
++      </div>
++    </form>
++  </div>
++</template>
+diff --git a/app/components/FeaturedCarousel.vue b/app/components/FeaturedCarousel.vue
+deleted file mode 100644
+index 066368e..0000000
+--- a/app/components/FeaturedCarousel.vue
++++ /dev/null
+@@ -1,134 +0,0 @@
+-<script setup lang="ts">
+-import type { ProjectItem } from '~/types/project'
+-
+-// কার্ড carousel: ডেস্কটপে ৩টি, ট্যাবলেটে ২টি, মোবাইলে ১.২টি। scroll-snap, mouse drag, কেন্দ্রের কার্ড সামান্য বড়।
+-const props = defineProps<{ projects: ProjectItem[] }>()
+-
+-const track = ref<HTMLElement | null>(null)
+-const progress = ref(0)
+-const dragging = ref(false)
+-let moved = 0
+-let startX = 0
+-let startScroll = 0
+-let frame = 0
+-
+-function update() {
+-  const el = track.value
+-  if (!el) return
+-  const max = el.scrollWidth - el.clientWidth
+-  progress.value = max > 0 ? el.scrollLeft / max : 1
+-
+-  // ডেস্কটপে কেন্দ্রের কার্ড সামান্য বড়
+-  const wide = window.matchMedia('(min-width: 1024px)').matches
+-  const mid = el.getBoundingClientRect().left + el.clientWidth / 2
+-  for (const child of Array.from(el.children) as HTMLElement[]) {
+-    if (!wide) {
+-      child.style.transform = ''
+-      continue
+-    }
+-    const r = child.getBoundingClientRect()
+-    const d = Math.abs(r.left + r.width / 2 - mid) / r.width
+-    child.style.transform = `scale(${1 + 0.04 * Math.max(0, 1 - d)})`
+-  }
+-}
+-const schedule = () => {
+-  cancelAnimationFrame(frame)
+-  frame = requestAnimationFrame(update)
+-}
+-
+-function scrollByCard(dir: 1 | -1) {
+-  const el = track.value
+-  const card = el?.firstElementChild as HTMLElement | undefined
+-  if (!el || !card) return
+-  el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: 'smooth' })
+-}
+-
+-// মাউসে drag (টাচে ব্রাউজারের নিজস্ব swipe চলে)
+-function onPointerDown(e: PointerEvent) {
+-  if (e.pointerType !== 'mouse' || e.button !== 0 || !track.value) return
+-  dragging.value = true
+-  moved = 0
+-  startX = e.clientX
+-  startScroll = track.value.scrollLeft
+-}
+-function onPointerMove(e: PointerEvent) {
+-  if (!dragging.value || !track.value) return
+-  moved = e.clientX - startX
+-  track.value.scrollLeft = startScroll - moved
+-}
+-function endDrag() {
+-  dragging.value = false
+-}
+-// drag শেষে ভুল করে লিংকে ক্লিক হওয়া আটকানো
+-function onClickCapture(e: MouseEvent) {
+-  if (Math.abs(moved) > 5) {
+-    e.preventDefault()
+-    e.stopPropagation()
+-    moved = 0
+-  }
+-}
+-
+-function onKeydown(e: KeyboardEvent) {
+-  if (e.key === 'ArrowRight') scrollByCard(1)
+-  else if (e.key === 'ArrowLeft') scrollByCard(-1)
+-}
+-
+-onMounted(() => {
+-  update()
+-  window.addEventListener('resize', schedule)
+-})
+-onBeforeUnmount(() => {
+-  window.removeEventListener('resize', schedule)
+-  cancelAnimationFrame(frame)
+-})
+-</script>
+-
+-<template>
+-  <div role="region" aria-roledescription="carousel" aria-label="আমাদের কাজ" @keydown="onKeydown">
+-    <div
+-      ref="track"
+-      class="no-scrollbar flex gap-6 overflow-x-auto px-4 py-6 sm:px-6"
+-      :class="dragging ? 'cursor-grabbing select-none' : 'cursor-grab snap-x snap-mandatory'"
+-      @scroll.passive="schedule"
+-      @pointerdown="onPointerDown"
+-      @pointermove="onPointerMove"
+-      @pointerup="endDrag"
+-      @pointerleave="endDrag"
+-      @click.capture="onClickCapture"
+-    >
+-      <div
+-        v-for="(p, i) in props.projects"
+-        :key="p.path"
+-        class="w-[83%] shrink-0 snap-center transition-transform duration-200 sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+-        role="group"
+-        aria-roledescription="slide"
+-        :aria-label="`${toBn(i + 1)} / ${toBn(props.projects.length)}`"
+-      >
+-        <ProjectCard :project="p" accent draggable="false" />
+-      </div>
+-    </div>
+-
+-    <div class="container-page mt-2 flex items-center gap-4">
+-      <div class="h-1 flex-1 overflow-hidden rounded-full bg-blue/15" aria-hidden="true">
+-        <div class="h-full origin-left rounded-full bg-blue transition-transform duration-150" :style="{ transform: `scaleX(${Math.max(progress, 0.12)})` }" />
+-      </div>
+-      <div class="flex gap-2">
+-        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-blue/30 text-blue hover:bg-blue hover:text-white" aria-label="আগের প্রকল্প" @click="scrollByCard(-1)">
+-          <AppIcon name="arrow-left" />
+-        </button>
+-        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-blue/30 text-blue hover:bg-blue hover:text-white" aria-label="পরের প্রকল্প" @click="scrollByCard(1)">
+-          <AppIcon name="arrow-right" />
+-        </button>
+-      </div>
+-    </div>
+-  </div>
+-</template>
+-
+-<style scoped>
+-.no-scrollbar {
+-  scrollbar-width: none;
+-}
+-.no-scrollbar::-webkit-scrollbar {
+-  display: none;
+-}
+-</style>
+diff --git a/app/components/FormResult.vue b/app/components/FormResult.vue
+new file mode 100644
+index 0000000..5228e1c
+--- /dev/null
++++ b/app/components/FormResult.vue
+@@ -0,0 +1,30 @@
++<script setup lang="ts">
++import { site } from '~/data/site'
++import type { SubmitStatus } from '~/composables/useFormSubmit'
++
++// ফর্ম পাঠানোর ফল: পাঠানো হয়েছে / ইমেইল অ্যাপে Send চাপতে হবে / পাঠানো যায়নি।
++defineProps<{ status: SubmitStatus; mailtoHref: string; messageText: string }>()
++defineEmits<{ reset: [] }>()
++</script>
++
++<template>
++  <div class="card p-6 text-center" role="status">
++    <template v-if="status === 'sent'">
++      <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-700 text-white"><AppIcon name="check" :size="26" /></span>
++      <h3>পাঠানো হয়েছে</h3>
++      <p class="mt-1 text-navy/80">ধন্যবাদ। আমরা আপনার সাথে যোগাযোগ করব।</p>
++    </template>
++    <template v-else>
++      <h3>{{ status === 'error' ? 'পাঠানো যায়নি' : 'ইমেইল অ্যাপে Send চাপুন' }}</h3>
++      <p class="mt-1 text-navy/80">
++        {{ status === 'error' ? 'নিচের বাটনে ইমেইল করুন, অথবা লেখাটি কপি করে পাঠান।' : `আপনার লেখা এখনো পাঠানো হয়নি। ইমেইল অ্যাপ না খুললে লেখাটি কপি করে ${site.email} ঠিকানায় পাঠান।` }}
++      </p>
++      <pre class="mt-4 whitespace-pre-wrap break-words rounded-lg bg-surface p-4 text-left font-sans text-sm">{{ messageText }}</pre>
++      <div class="mt-4 flex flex-wrap justify-center gap-3">
++        <a :href="mailtoHref" class="btn btn-primary"><AppIcon name="mail" :size="18" /> ইমেইল খুলুন</a>
++        <CopyButton :text="messageText" label="লেখা কপি করুন" />
++      </div>
++    </template>
++    <button type="button" class="mt-4 cursor-pointer font-semibold text-blue underline underline-offset-4" @click="$emit('reset')">ফর্মে ফিরে যান</button>
++  </div>
++</template>
+diff --git a/app/components/FounderBand.vue b/app/components/FounderBand.vue
+index a79c873..9454f98 100644
+--- a/app/components/FounderBand.vue
++++ b/app/components/FounderBand.vue
+@@ -3,7 +3,7 @@ import { founder } from '~/data/founder'
+ </script>
+ 
+ <template>
+-  <section class="relative isolate overflow-hidden bg-blue text-white" aria-label="প্রতিষ্ঠাতার বার্তা">
++  <section v-if="isFilled(founder.shortQuote)" class="relative isolate overflow-hidden bg-blue text-white" aria-label="প্রতিষ্ঠাতার বার্তা">
+     <span class="stitch-frame" aria-hidden="true" />
+     <!-- সাজসজ্জা: নরম আলো, জ্যামিতিক আকার ও বিশাল উদ্ধৃতি-চিহ্ন -->
+     <div class="pointer-events-none absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-sky/35 blur-3xl" aria-hidden="true" />
+diff --git a/app/components/FounderCard.vue b/app/components/FounderCard.vue
+index 86968c3..f834b5d 100644
+--- a/app/components/FounderCard.vue
++++ b/app/components/FounderCard.vue
+@@ -1,4 +1,5 @@
+ <script setup lang="ts">
++import { founder } from '~/data/founder'
+ import type { TeamMember } from '~/data/team'
+ 
+ // প্রতিষ্ঠাতার বড় বিশেষ card (টিম পেজে)। উক্তি থাকলে তবেই দেখায়।
+@@ -29,7 +30,7 @@ defineProps<{ member: TeamMember }>()
+       <p class="text-navy/70">{{ member.nameEn }}</p>
+       <blockquote v-if="member.quote" class="mt-5 border-l-4 border-green pl-4 text-lg text-navy/90">“{{ member.quote }}”</blockquote>
+       <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
+-        <NuxtLink to="/about#founder" class="btn btn-outline !py-2">প্রতিষ্ঠাতার কথা পড়ুন</NuxtLink>
++        <NuxtLink v-if="isFilled(founder.pullQuote)" to="/about#founder" class="btn btn-outline !py-2">প্রতিষ্ঠাতার কথা পড়ুন</NuxtLink>
+         <a v-if="member.facebook" :href="member.facebook" target="_blank" rel="noopener noreferrer" class="btn btn-primary !py-2"><AppIcon name="facebook" :size="18" /> ফেসবুক</a>
+       </div>
+     </div>
+diff --git a/app/components/FounderSection.vue b/app/components/FounderSection.vue
+index d9b0e6c..32c95b8 100644
+--- a/app/components/FounderSection.vue
++++ b/app/components/FounderSection.vue
+@@ -1,9 +1,13 @@
+ <script setup lang="ts">
+ import { founder } from '~/data/founder'
++
++// লেখা বসানো না হওয়া পর্যন্ত পুরো অংশ লুকানো
++const sections = founder.sections.map((s) => ({ ...s, paragraphs: s.paragraphs.filter((p) => isFilled(p)) })).filter((s) => s.paragraphs.length)
++const hasContent = isFilled(founder.pullQuote) || sections.length > 0
+ </script>
+ 
+ <template>
+-  <section id="founder" class="section overflow-x-clip" aria-labelledby="founder-title">
++  <section v-if="hasContent" id="founder" class="section overflow-x-clip" aria-labelledby="founder-title">
+     <div class="container-page grid items-start gap-12 lg:grid-cols-[22rem_1fr] lg:gap-16">
+       <!-- ছবি: পেছনে নরম জ্যামিতিক আকার ও সরু বর্ডার -->
+       <Reveal class="relative mx-auto w-full max-w-sm lg:sticky lg:top-28">
+@@ -23,16 +27,15 @@ import { founder } from '~/data/founder'
+       </Reveal>
+ 
+       <div>
+-        <p class="font-semibold text-sky-700">ঐক্যের প্রতিষ্ঠাতা</p>
+         <h2 id="founder-title">প্রতিষ্ঠাতার কথা</h2>
+         <p class="mt-2 text-lg"><span class="font-semibold text-blue">{{ founder.name }}</span> · {{ founder.role }}</p>
+ 
+-        <figure class="mt-8 rounded-3xl bg-surface p-6 md:p-8">
++        <figure v-if="isFilled(founder.pullQuote)" class="mt-8 rounded-3xl bg-surface p-6 md:p-8">
+           <blockquote class="text-2xl leading-relaxed text-navy md:text-3xl">“{{ founder.pullQuote }}”</blockquote>
+         </figure>
+ 
+         <div class="mt-8 space-y-8">
+-          <Reveal v-for="s in founder.sections" :key="s.title">
++          <Reveal v-for="s in sections" :key="s.title">
+             <h3 class="text-blue">{{ s.title }}</h3>
+             <p v-for="(p, i) in s.paragraphs" :key="i" class="mt-2 text-lg text-navy/90">{{ p }}</p>
+           </Reveal>
+diff --git a/app/components/FundCard.vue b/app/components/FundCard.vue
+new file mode 100644
+index 0000000..b9f409c
+--- /dev/null
++++ b/app/components/FundCard.vue
+@@ -0,0 +1,23 @@
++<script setup lang="ts">
++import { categories } from '~/data/categories'
++import type { Fund } from '~/data/funds'
++
++const props = defineProps<{ fund: Fund }>()
++const category = computed(() => (props.fund.category === 'general' ? 'selfreliance' : props.fund.category))
++</script>
++
++<template>
++  <article class="card card-hover group flex h-full flex-col overflow-hidden text-center">
++    <CoverImage v-if="fund.image || fund.category !== 'general'" :src="fund.image" :alt="`${fund.title}-এর ছবি`" :category="category" />
++    <div v-else class="flex aspect-[16/10] items-center justify-center" :class="categories.selfreliance.surface" aria-hidden="true">
++      <AppIcon name="heart" :size="56" class="text-white" />
++    </div>
++    <div class="flex flex-1 flex-col p-4">
++      <h3>{{ fund.title }}</h3>
++      <p class="mt-1 line-clamp-3 flex-1 pb-[0.2em] text-navy/80">{{ fund.summary }}</p>
++      <NuxtLink :to="{ path: '/donate', query: { fund: fund.slug } }" class="btn btn-primary mt-4 w-full" :aria-label="`${fund.title}-এ দান করুন`">
++        দান করুন
++      </NuxtLink>
++    </div>
++  </article>
++</template>
+diff --git a/app/components/HeroSlider.vue b/app/components/HeroSlider.vue
+index f9baf8a..d89849e 100644
+--- a/app/components/HeroSlider.vue
++++ b/app/components/HeroSlider.vue
+@@ -29,9 +29,6 @@ const onBarEnd = () => {
+   if (!reduced.value) next()
+ }
+ 
+-const pad = (n: number) => toBn(String(n).padStart(2, '0'))
+-const upcoming = computed(() => [1, 2].map((d) => (current.value + d) % count).filter((i) => i !== current.value))
+-
+ // ---- swipe / drag ----
+ let startX = 0
+ let startY = 0
+@@ -68,7 +65,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
+ 
+ <template>
+   <section
+-    class="group relative isolate h-[70vh] min-h-[32rem] touch-pan-y select-none overflow-hidden bg-blue-900 text-white md:h-[80vh] md:min-h-[36rem]"
++    class="group relative isolate -mt-(--header-h) h-[42rem] touch-pan-y select-none overflow-hidden bg-blue-900 text-white md:h-[40rem] lg:h-[44rem]"
+     role="region"
+     aria-roledescription="carousel"
+     aria-label="ঐক্যের কাজের স্লাইড"
+@@ -80,7 +77,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
+     @pointerup="onPointerUp"
+     @keydown="onKeydown"
+   >
+-    <h1 class="sr-only">ঐক্য — ২০১৫ থেকে মানবতার পাশে</h1>
++    <h1 class="sr-only">ঐক্য, ২০১৫ থেকে মানবতার পাশে</h1>
+ 
+     <div aria-atomic="false" :aria-live="running ? 'off' : 'polite'" class="absolute inset-0">
+       <div
+@@ -94,7 +91,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
+         :aria-hidden="i !== current"
+         :inert="i !== current"
+       >
+-        <!-- ছবি বা placeholder -->
++        <!-- ছবি; না থাকলে ক্যাটাগরির আভা ও কাঁথার ফোঁড় -->
+         <div class="absolute inset-0" :class="!reduced && (i === current || i === previous) ? 'kenburns' : ''">
+           <NuxtImg
+             v-if="s.image"
+@@ -105,81 +102,48 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
+             :fetchpriority="i === 0 ? 'high' : 'auto'"
+             class="skeleton h-full w-full object-cover"
+           />
+-          <div v-else class="relative h-full w-full" :class="categories[s.category].surface" aria-hidden="true">
+-            <div class="absolute inset-0 bg-linear-to-br from-white/25 via-transparent to-black/20" />
+-            <AppIcon :name="categories[s.category].icon" :size="260" class="absolute right-[8%] top-1/2 hidden -translate-y-1/2 text-white/25 md:block" />
++          <div v-else class="relative h-full w-full bg-blue" aria-hidden="true">
++            <div class="absolute -right-24 top-10 h-[34rem] w-[34rem] rounded-full opacity-55 blur-3xl" :class="categories[s.category].surface" />
++            <div class="absolute right-[6%] top-[22%] hidden rotate-6 grid-cols-2 gap-4 lg:grid">
++              <span class="flex h-36 w-36 items-center justify-center rounded-3xl border-2 border-dashed border-white/50" :class="categories[s.category].surface">
++                <AppIcon :name="categories[s.category].icon" :size="72" class="text-white" />
++              </span>
++              <span class="mt-10 h-36 w-36 rounded-3xl border-2 border-dashed border-white/50 bg-orange" />
++              <span class="-mt-10 h-36 w-36 rounded-3xl border-2 border-dashed border-white/50 bg-green" />
++              <span class="h-36 w-36 rounded-3xl border-2 border-dashed border-white/50 bg-pink" />
++            </div>
+           </div>
+         </div>
+         <!-- লেখা পড়ার জন্য --blue-900 থেকে স্বচ্ছ overlay (সাদা লেখা, WCAG AA) -->
+-        <div class="absolute inset-0 bg-linear-to-t from-blue-900/95 via-blue-900/70 to-blue-900/40 md:bg-linear-to-r md:from-blue-900/95 md:via-blue-900/75 md:to-blue-900/25" />
+-
+-        <span class="stitch-frame !inset-4 md:!inset-6" aria-hidden="true" />
+-        <div class="container-page relative flex h-full flex-col justify-end pb-36 md:pb-40">
+-          <div class="max-w-2xl">
+-            <span class="step inline-block rounded-full px-4 py-1 text-sm font-semibold" :class="categories[s.category].badge" style="--i: 0">
+-              {{ categories[s.category].label }}
+-            </span>
+-            <h2 class="step balance mt-4 !text-white font-bold" style="--i: 1; font-size: clamp(2.1rem, 5.4vw, 4.1rem); line-height: 1.3">{{ s.title }}</h2>
+-            <p class="step mt-3 text-lg text-white/95 md:text-xl" style="--i: 2">{{ s.text }}</p>
+-            <div class="step mt-6 flex flex-wrap gap-3" style="--i: 3">
+-              <NuxtLink :to="s.href" class="btn bg-white text-blue hover:bg-surface">বিস্তারিত দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+-              <NuxtLink to="/donate" class="btn btn-donate"><AppIcon name="heart" :size="18" /> দান করুন</NuxtLink>
++        <div class="absolute inset-0 bg-linear-to-r from-blue-900/95 via-blue-900/75 to-blue-900/20" />
++
++        <div class="container-page relative flex h-full flex-col justify-center pb-28 pt-(--header-h)">
++          <div class="max-w-xl">
++            <h2 class="step balance !text-white" style="--i: 0; font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.3">{{ s.title }}</h2>
++            <p class="step mt-3 text-lg text-white/95" style="--i: 1">{{ s.text }}</p>
++            <div class="step mt-6 flex flex-wrap gap-3" style="--i: 2">
++              <NuxtLink :to="s.href" class="btn btn-donate">{{ s.cta ?? 'আরও জানুন' }}</NuxtLink>
++              <NuxtLink to="/projects" class="btn border-2 border-white/60 text-white hover:bg-white hover:text-blue">কার্যক্রমসমূহ</NuxtLink>
+             </div>
+           </div>
+         </div>
+       </div>
+     </div>
+ 
+-    <!-- আগে/পরে তীর (glass) -->
+-    <button
+-      type="button"
+-      class="absolute left-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white opacity-80 backdrop-blur-md transition hover:bg-white/30 group-hover:opacity-100 md:flex"
+-      aria-label="আগের স্লাইড"
+-      @click="prev"
+-    >
+-      <AppIcon name="arrow-left" :size="24" />
+-    </button>
+-    <button
+-      type="button"
+-      class="absolute right-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white opacity-80 backdrop-blur-md transition hover:bg-white/30 group-hover:opacity-100 md:flex"
+-      aria-label="পরের স্লাইড"
+-      @click="next"
+-    >
+-      <AppIcon name="arrow-right" :size="24" />
+-    </button>
+-
+-    <!-- ডেস্কটপে পরের ২টি স্লাইডের ঝলক -->
+-    <div class="absolute bottom-32 right-8 z-20 hidden gap-3 lg:flex">
+-      <button
+-        v-for="i in upcoming"
+-        :key="i"
+-        type="button"
+-        class="flex w-44 items-center gap-3 rounded-2xl border border-white/30 bg-white/15 p-2 text-left backdrop-blur-md transition hover:bg-white/25"
+-        :aria-label="`${toBn(i + 1)} নম্বর স্লাইডে যান: ${slides[i]!.title}`"
+-        @click="go(i)"
+-      >
+-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" :class="categories[slides[i]!.category].badge">
+-          <AppIcon :name="categories[slides[i]!.category].icon" :size="22" />
+-        </span>
+-        <span class="line-clamp-2 pb-[0.2em] text-sm font-medium">{{ slides[i]!.title }}</span>
+-      </button>
+-    </div>
+-
+-    <!-- নিচে: গণনা, progress bar, pause/play -->
+-    <div class="absolute inset-x-0 bottom-14 z-20 md:bottom-16">
+-      <div class="container-page flex items-center gap-4">
+-        <p class="shrink-0 font-semibold" aria-hidden="true">{{ pad(current + 1) }} / {{ pad(count) }}</p>
+-        <div class="flex flex-1 gap-2">
++    <!-- নিচে: স্লাইড বেছে নেওয়া ও pause/play (দ্রুত দান কার্ডের ঠিক উপরে) -->
++    <div class="absolute inset-x-0 bottom-20 z-20 md:bottom-24">
++      <div class="container-page flex items-center gap-3">
++        <div class="flex w-48 gap-2 sm:w-72">
+           <button
+             v-for="(s, i) in slides"
+             :key="s.id"
+             type="button"
+-            class="group/bar flex h-8 flex-1 items-center"
++            class="group/bar flex h-8 flex-1 cursor-pointer items-center"
+             :aria-label="`${toBn(i + 1)} নম্বর স্লাইডে যান`"
+             :aria-current="i === current ? 'true' : undefined"
+             @click="go(i)"
+           >
+-            <span class="relative block h-1 w-full overflow-hidden rounded-full bg-white/35 transition-all group-hover/bar:h-1.5">
++            <span class="relative block h-1 w-full overflow-hidden rounded-full bg-white/35 group-hover/bar:h-1.5">
+               <span v-if="i < current || (i === current && reduced)" class="absolute inset-0 bg-white" />
+               <span
+                 v-else-if="i === current"
+@@ -193,13 +157,13 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
+         </div>
+         <button
+           type="button"
+-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/15 backdrop-blur-md hover:bg-white/30"
++          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/15 hover:bg-white/30"
+           :aria-label="userPlaying ? 'অটোপ্লে থামান' : 'অটোপ্লে চালু করুন'"
+           :disabled="reduced"
+           @click="userPlaying = !userPlaying"
+         >
+-          <svg v-if="userPlaying && !reduced" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+-          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
++          <svg v-if="userPlaying && !reduced" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
++          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+         </button>
+       </div>
+     </div>
+diff --git a/app/components/JoinForm.vue b/app/components/JoinForm.vue
+new file mode 100644
+index 0000000..6cb6a6e
+--- /dev/null
++++ b/app/components/JoinForm.vue
+@@ -0,0 +1,85 @@
++<script setup lang="ts">
++import { joinTypes, type JoinType } from '~/data/join'
++
++const route = useRoute()
++const router = useRouter()
++const type = ref<JoinType['key']>('volunteer')
++const form = reactive({ name: '', contact: '', area: '', note: '', _gotcha: '' })
++const errors = reactive({ name: '', contact: '', area: '' })
++const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
++
++function fromRoute() {
++  const found = joinTypes.find((t) => t.key === route.query.type)
++  if (found) type.value = found.key
++}
++onMounted(fromRoute)
++watch(() => route.query.type, fromRoute)
++
++const selected = computed(() => joinTypes.find((t) => t.key === type.value)!)
++function choose(key: JoinType['key']) {
++  type.value = key
++  router.replace({ query: { type: key } })
++}
++
++function submit() {
++  errors.name = form.name.trim().length < 2 ? 'আপনার নাম লিখুন।' : ''
++  errors.contact = isContact(form.contact) ? '' : 'সঠিক মোবাইল নম্বর বা ইমেইল লিখুন।'
++  errors.area = form.area.trim().length < 2 ? 'আপনার এলাকা বা জেলার নাম লিখুন।' : ''
++  if (errors.name || errors.contact || errors.area) return
++  send(
++    `যুক্ত হতে চাই: ${selected.value.title}`,
++    { 'ধরন': selected.value.title, 'নাম': form.name, 'যোগাযোগ': form.contact, 'এলাকা': form.area, 'বার্তা': form.note },
++    form._gotcha,
++  )
++}
++</script>
++
++<template>
++  <div>
++    <div class="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="যুক্ত হওয়ার ধরন">
++      <button
++        v-for="t in joinTypes"
++        :key="t.key"
++        type="button"
++        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl p-4 text-center font-semibold ring-offset-2"
++        :class="[t.tone, type === t.key ? 'ring-4 ring-navy' : 'opacity-85 hover:opacity-100']"
++        :aria-pressed="type === t.key"
++        @click="choose(t.key)"
++      >
++        <AppIcon :name="t.icon" :size="28" /> {{ t.title }}
++      </button>
++    </div>
++
++    <div class="mx-auto mt-8 max-w-2xl">
++      <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
++      <form v-else class="card space-y-4 p-5 md:p-7" novalidate @submit.prevent="submit">
++        <h2 class="!text-2xl">{{ selected.title }}</h2>
++        <p class="text-navy/80">{{ selected.text }}</p>
++        <div>
++          <label for="j-name" class="font-semibold">আপনার নাম</label>
++          <input id="j-name" v-model="form.name" type="text" autocomplete="name" class="field" :aria-invalid="!!errors.name" aria-describedby="j-name-err" />
++          <p id="j-name-err" class="text-sm text-pink" role="alert">{{ errors.name }}</p>
++        </div>
++        <div>
++          <label for="j-contact" class="font-semibold">মোবাইল বা ইমেইল</label>
++          <input id="j-contact" v-model="form.contact" type="text" class="field" :aria-invalid="!!errors.contact" aria-describedby="j-contact-err" />
++          <p id="j-contact-err" class="text-sm text-pink" role="alert">{{ errors.contact }}</p>
++        </div>
++        <div>
++          <label for="j-area" class="font-semibold">এলাকা বা জেলা</label>
++          <input id="j-area" v-model="form.area" type="text" class="field" :aria-invalid="!!errors.area" aria-describedby="j-area-err" />
++          <p id="j-area-err" class="text-sm text-pink" role="alert">{{ errors.area }}</p>
++        </div>
++        <div>
++          <label for="j-note" class="font-semibold">কিছু জানাতে চাইলে (ঐচ্ছিক)</label>
++          <textarea id="j-note" v-model="form.note" rows="3" class="field" />
++        </div>
++        <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
++          <label for="j-gotcha">এই ঘরটি ফাঁকা রাখুন</label>
++          <input id="j-gotcha" v-model="form._gotcha" type="text" tabindex="-1" autocomplete="off" />
++        </div>
++        <button type="submit" class="btn btn-primary w-full" :disabled="status === 'sending'">{{ status === 'sending' ? 'পাঠানো হচ্ছে…' : 'আবেদন পাঠান' }}</button>
++      </form>
++    </div>
++  </div>
++</template>
+diff --git a/app/components/JoinTiles.vue b/app/components/JoinTiles.vue
+new file mode 100644
+index 0000000..4c19875
+--- /dev/null
++++ b/app/components/JoinTiles.vue
+@@ -0,0 +1,27 @@
++<script setup lang="ts">
++import { joinTypes } from '~/data/join'
++
++// প্রথমটি পূর্ণ প্রস্থে বড় টাইল, বাকিগুলো এক সারিতে। প্রতিটি /join ফর্মে নিয়ে যায়।
++</script>
++
++<template>
++  <section class="section" aria-labelledby="join-title">
++    <div class="container-page">
++      <SectionHeading id="join-title" title="আমাদের সাথে যুক্ত হোন" subtitle="যেভাবে পারেন, সেভাবেই পাশে থাকুন।" />
++      <ul class="mt-8 grid gap-4 sm:grid-cols-3">
++        <li v-for="(t, i) in joinTypes" :key="t.key" :class="i === 0 ? 'sm:col-span-3' : ''">
++          <NuxtLink
++            :to="{ path: '/join', query: { type: t.key } }"
++            class="tile group flex h-full flex-col items-center justify-center gap-3 p-8 text-center shadow-card transition-shadow hover:shadow-card-hover"
++            :class="[t.tone, i === 0 ? 'min-h-48' : 'min-h-40']"
++          >
++            <span class="stitch-frame !inset-2.5" :style="t.tone.includes('text-navy') ? 'border-color: rgba(11,42,64,.35)' : ''" aria-hidden="true" />
++            <AppIcon :name="t.icon" :size="i === 0 ? 52 : 40" />
++            <span class="text-2xl font-semibold">{{ t.title }}</span>
++            <span v-if="i === 0" class="max-w-md">{{ t.text }}</span>
++          </NuxtLink>
++        </li>
++      </ul>
++    </div>
++  </section>
++</template>
+diff --git a/app/components/MilestoneSlider.vue b/app/components/MilestoneSlider.vue
+index 4a302d6..23579c9 100644
+--- a/app/components/MilestoneSlider.vue
++++ b/app/components/MilestoneSlider.vue
+@@ -1,8 +1,10 @@
+ <script setup lang="ts">
+-import { milestones, type MilestoneColor } from '~/data/milestones'
++import { milestones as allMilestones, type MilestoneColor } from '~/data/milestones'
+ 
+ // সর্বোচ্চ ১০টি স্লাইডারে; বেশি থাকলে "সব মাইলফলক" বাটনে modal। ডেস্কটপে অনুভূমিক scroll-snap, মোবাইলে swipe।
+ const MAX = 10
++// শুধু যেগুলোর বছর ও শিরোনাম বসানো হয়েছে
++const milestones = allMilestones.filter((m) => isFilled(m.year) && isFilled(m.title))
+ const shown = computed(() => milestones.slice(0, MAX))
+ const hasMore = milestones.length > MAX
+ 
+@@ -35,7 +37,7 @@ const dialog = ref<HTMLDialogElement | null>(null)
+           <div class="p-6">
+             <p class="text-4xl font-bold" :class="yearText[m.color]">{{ m.year }}</p>
+             <h3 class="mt-2">{{ m.title }}</h3>
+-            <p class="mt-2 text-navy/80">{{ m.text }}</p>
++            <p v-if="isFilled(m.text)" class="mt-2 text-navy/80">{{ m.text }}</p>
+           </div>
+         </article>
+       </div>
+diff --git a/app/components/MomentsMarquee.vue b/app/components/MomentsMarquee.vue
+deleted file mode 100644
+index 1000235..0000000
+--- a/app/components/MomentsMarquee.vue
++++ /dev/null
+@@ -1,61 +0,0 @@
+-<script setup lang="ts">
+-import { categories } from '~/data/categories'
+-import { gallery } from '~/data/gallery'
+-
+-// "কাজের মুহূর্ত": ছবির ফিতা ধীরে নিজে নিজে সরে; hover বা focus করলে থামে; reduced-motion হলে স্থির ও হাতে scroll।
+-// দ্বিতীয় কপিটি শুধু অসীম ঘূর্ণনের জন্য, স্ক্রিন রিডার থেকে লুকানো।
+-const items = gallery
+-</script>
+-
+-<template>
+-  <div class="marquee overflow-hidden" role="region" aria-label="কাজের মুহূর্তের ছবি">
+-    <div class="track flex w-max gap-4 py-2">
+-      <template v-for="copy in 2" :key="copy">
+-        <NuxtLink
+-          v-for="g in items"
+-          :key="`${copy}-${g.id}`"
+-          to="/gallery"
+-          class="group relative block h-40 w-60 shrink-0 overflow-hidden rounded-2xl shadow-card sm:h-48 sm:w-72"
+-          :tabindex="copy === 2 ? -1 : undefined"
+-          :aria-hidden="copy === 2 ? 'true' : undefined"
+-        >
+-          <NuxtImg v-if="g.src" :src="g.src" :alt="copy === 1 ? g.alt : ''" width="288" height="192" loading="lazy" class="skeleton h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+-          <div
+-            v-else
+-            class="relative flex h-full w-full items-center justify-center"
+-            :class="categories[g.category].badge"
+-            role="img"
+-            :aria-label="copy === 1 ? g.alt : undefined"
+-          >
+-            <div class="absolute inset-0 bg-linear-to-br from-white/30 to-transparent" aria-hidden="true" />
+-            <AppIcon :name="categories[g.category].icon" :size="44" class="relative opacity-80 transition-transform duration-700 group-hover:scale-110" />
+-          </div>
+-        </NuxtLink>
+-      </template>
+-    </div>
+-  </div>
+-</template>
+-
+-<style scoped>
+-.track {
+-  animation: marquee 60s linear infinite;
+-}
+-.marquee:hover .track,
+-.marquee:focus-within .track {
+-  animation-play-state: paused;
+-}
+-@keyframes marquee {
+-  to {
+-    transform: translateX(-50%);
+-  }
+-}
+-/* gap-4 (১rem) ধরে দুই কপির মাঝের ফাঁক মিলিয়ে নিখুঁত লুপ: অর্ধেক প্রস্থ + অর্ধেক gap */
+-@media (prefers-reduced-motion: reduce) {
+-  .marquee {
+-    overflow-x: auto;
+-  }
+-  .track {
+-    animation: none;
+-  }
+-}
+-</style>
+diff --git a/app/components/NewsletterBand.vue b/app/components/NewsletterBand.vue
+new file mode 100644
+index 0000000..3c2705f
+--- /dev/null
++++ b/app/components/NewsletterBand.vue
+@@ -0,0 +1,35 @@
++<script setup lang="ts">
++const email = ref('')
++const error = ref('')
++const { status, mailtoHref, send } = useFormSubmit()
++
++function submit() {
++  error.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : 'সঠিক ইমেইল লিখুন।'
++  if (!error.value) send('খবর পেতে চাই', { 'ইমেইল': email.value, 'অনুরোধ': 'ঐক্যের কাজের খবর ইমেইলে পাঠাবেন।' })
++}
++</script>
++
++<template>
++  <section class="pb-14" aria-labelledby="news-title">
++    <div class="container-page">
++      <div class="relative isolate overflow-hidden rounded-2xl bg-blue px-6 py-10 text-center text-white">
++        <span class="stitch-frame" aria-hidden="true" />
++        <div class="relative">
++          <h2 id="news-title" class="balance !text-3xl !text-white">কাজের খবর ইমেইলে পান</h2>
++          <p v-if="status === 'sent'" class="mt-4 text-lg" role="status">ধন্যবাদ, আপনার ইমেইল পেয়েছি।</p>
++          <template v-else>
++            <form class="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row" novalidate @submit.prevent="submit">
++              <label for="news-email" class="sr-only">আপনার ইমেইল</label>
++              <input id="news-email" v-model="email" type="email" autocomplete="email" placeholder="আপনার ইমেইল" class="field !mt-0 flex-1" :aria-invalid="!!error" aria-describedby="news-err" />
++              <button type="submit" class="btn btn-donate" :disabled="status === 'sending'">{{ status === 'sending' ? 'পাঠানো হচ্ছে…' : 'যুক্ত হোন' }}</button>
++            </form>
++            <p id="news-err" class="mt-2 text-sm" role="alert">{{ error }}</p>
++            <p v-if="status === 'mailto' || status === 'error'" class="mt-1" role="status">
++              অনুরোধটি এখনো পাঠানো হয়নি। <a :href="mailtoHref" class="font-semibold underline underline-offset-4">ইমেইল খুলে Send চাপুন</a>।
++            </p>
++          </template>
++        </div>
++      </div>
++    </div>
++  </section>
++</template>
+diff --git a/app/components/PageHero.vue b/app/components/PageHero.vue
+index 4156bb8..30239a2 100644
+--- a/app/components/PageHero.vue
++++ b/app/components/PageHero.vue
+@@ -6,8 +6,8 @@ defineProps<{ title: string; subtitle?: string; eyebrow?: string; crumbs?: Crumb
+ </script>
+ 
+ <template>
+-  <section class="relative isolate overflow-hidden bg-blue text-white">
+-    <span class="stitch-frame" aria-hidden="true" />
++  <section class="relative isolate -mt-(--header-h) overflow-hidden bg-blue pt-(--header-h) text-white">
++    <span class="stitch-frame !top-(--header-h)" aria-hidden="true" />
+     <div class="pointer-events-none absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-sky/40 blur-3xl" aria-hidden="true" />
+     <div class="pointer-events-none absolute -bottom-32 right-0 -z-10 h-80 w-80 rounded-full bg-blue-900/70 blur-3xl" aria-hidden="true" />
+ 
+@@ -19,7 +19,7 @@ defineProps<{ title: string; subtitle?: string; eyebrow?: string; crumbs?: Crumb
+       <span class="mt-4 h-20 w-20 rotate-[-3deg] rounded-2xl bg-pink" />
+     </div>
+ 
+-    <div class="container-page py-16 md:py-24">
++    <div class="container-page !px-7 py-12 sm:!px-10 md:py-16">
+       <Breadcrumb v-if="crumbs?.length" :items="crumbs" dark class="mb-6" />
+       <p v-if="eyebrow" class="mb-2 font-semibold text-white/90">{{ eyebrow }}</p>
+       <h1 class="balance !text-white">{{ title }}</h1>
+diff --git a/app/components/PartnerStrip.vue b/app/components/PartnerStrip.vue
+new file mode 100644
+index 0000000..7dbc70b
+--- /dev/null
++++ b/app/components/PartnerStrip.vue
+@@ -0,0 +1,18 @@
++<script setup lang="ts">
++import { partners } from '~/data/partners'
++</script>
++
++<template>
++  <section v-if="partners.length" class="section" aria-labelledby="partners-title">
++    <div class="container-page">
++      <SectionHeading id="partners-title" title="আমাদের উদ্যোগ ও সহযোগী" />
++      <ul class="mt-8 flex flex-wrap items-center justify-center gap-10">
++        <li v-for="p in partners" :key="p.name">
++          <component :is="p.url ? 'a' : 'span'" :href="p.url" :target="p.url ? '_blank' : undefined" rel="noopener noreferrer">
++            <img :src="p.logo" :alt="p.name" loading="lazy" class="h-14 w-auto" />
++          </component>
++        </li>
++      </ul>
++    </div>
++  </section>
++</template>
+diff --git a/app/components/PhotoGrid.vue b/app/components/PhotoGrid.vue
+new file mode 100644
+index 0000000..4f1fa81
+--- /dev/null
++++ b/app/components/PhotoGrid.vue
+@@ -0,0 +1,28 @@
++<script setup lang="ts">
++import { categories } from '~/data/categories'
++import { gallery } from '~/data/gallery'
++import type { LightboxItem } from '~/types/project'
++
++// হোমের ছবির গ্রিড: সমান আকারের ৬টি ছবি, ক্লিক করলে Lightbox।
++const items: LightboxItem[] = gallery.slice(0, 6).map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, width: g.width, height: g.height, category: g.category }))
++const { index, open, close, next, prev } = useLightbox(ref(items.length))
++</script>
++
++<template>
++  <section v-if="items.length" class="section" aria-labelledby="photos-title">
++    <div class="container-page">
++      <SectionHeading id="photos-title" title="ছবিসমূহ" />
++      <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
++        <li v-for="(item, i) in items" :key="i">
++          <button type="button" class="group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl" :aria-label="`ছবিটি বড় করে দেখুন: ${item.alt}`" @click="open(i)">
++            <CoverImage :src="item.src" :alt="item.alt" :category="item.category" ratio="4 / 3" />
++          </button>
++        </li>
++      </ul>
++      <div class="mt-8 text-center">
++        <NuxtLink to="/gallery" class="btn btn-primary">আরও ছবি দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
++      </div>
++      <Lightbox :items="items" :index="index" @close="close" @next="next" @prev="prev" />
++    </div>
++  </section>
++</template>
+diff --git a/app/components/PillarCards.vue b/app/components/PillarCards.vue
+index 44e5875..8f4ba1c 100644
+--- a/app/components/PillarCards.vue
++++ b/app/components/PillarCards.vue
+@@ -1,87 +1,28 @@
+ <script setup lang="ts">
+ import type { IconName } from './AppIcon.vue'
+ 
+-// "আমরা যা নিয়ে কাজ করি": মিশনের চারটি স্তম্ভ। ডেস্কটপে ৪টি কার্ড এক সারিতে, ট্যাবলেটে ২×২, মোবাইলে একটির নিচে একটি।
+-// লেখা আমাদের মিশন ও কাজের তালিকা থেকে; কোনো সংখ্যা বা নির্দিষ্ট ঘটনা বানানো হয়নি।
+-interface Pillar {
+-  title: string
+-  text: string
+-  to: string
+-  link: string
+-  icon: IconName
+-  /** কাঁথার টুকরোর জমিন + লেখার রঙ (contrast-নিরাপদ জোড়া) */
+-  tile: string
+-  /** আইকনের গোল */
+-  badge: string
+-}
+-
+-const pillars: Pillar[] = [
+-  {
+-    title: 'শিক্ষা',
+-    text: 'বৃত্তি ও শিক্ষাসামগ্রী দিয়ে চেষ্টা করি, যেন অভাবে কোনো শিক্ষার্থীর পড়া থেমে না যায়।',
+-    to: '/projects?category=education',
+-    link: 'শিক্ষার কাজ',
+-    icon: 'book',
+-    tile: 'bg-blue text-white',
+-    badge: 'bg-white text-blue',
+-  },
+-  {
+-    title: 'পুষ্টি',
+-    text: 'ঈদে ও প্রয়োজনের সময় অসহায় পরিবারের ঘরে ঘরে খাবার পৌঁছে দিই।',
+-    to: '/projects?category=food',
+-    link: 'খাদ্যের কাজ',
+-    icon: 'food',
+-    tile: 'bg-orange text-navy',
+-    badge: 'bg-navy text-white',
+-  },
+-  {
+-    title: 'আশ্রয়',
+-    text: 'গৃহহীন ও এতিম শিশুদের নিরাপদ আশ্রয় পাওয়া আমাদের মিশনের অন্যতম লক্ষ্য।',
+-    to: '/about',
+-    link: 'আমাদের মিশন',
+-    icon: 'home',
+-    tile: 'bg-sky text-navy',
+-    badge: 'bg-navy text-white',
+-  },
+-  {
+-    title: 'স্বাবলম্বন',
+-    text: 'সাহায্যের পর নিজের পায়ে দাঁড়ানো, যেন কারও কাছে আর হাত পাততে না হয়।',
+-    to: '/projects?category=selfreliance',
+-    link: 'স্বাবলম্বী প্রকল্প',
+-    icon: 'leaf',
+-    tile: 'bg-green-700 text-white',
+-    badge: 'bg-white text-green-700',
+-  },
++// তিনটি স্তম্ভ: ডেস্কটপে পাশাপাশি, মাঝে সেলাই-দাগ। লেখা মিশন ও কাজের তালিকা থেকে; কোনো সংখ্যা বানানো হয়নি।
++const pillars: { title: string; text: string; icon: IconName; color: string }[] = [
++  { title: 'শিক্ষা', icon: 'book', color: 'text-blue', text: 'বৃত্তি ও শিক্ষাসামগ্রী দিয়ে চেষ্টা করি, যেন অভাবে কোনো শিক্ষার্থীর পড়া থেমে না যায়।' },
++  { title: 'সেবা', icon: 'heart', color: 'text-pink', text: 'ঈদে খাবার, শীতে গরম কাপড় আর দুর্যোগে জরুরি সামগ্রী নিয়ে অসহায় পরিবারের পাশে থাকি।' },
++  { title: 'স্বাবলম্বন', icon: 'leaf', color: 'text-green-700', text: 'সাহায্যের পর নিজের পায়ে দাঁড়ানো, যেন কারও কাছে আর হাত পাততে না হয়।' },
+ ]
+ </script>
+ 
+ <template>
+-  <!-- hero slider-এর নিচের অংশে সামান্য উঠে এসে বসে: চারটি রঙিন কাঁথা-টুকরো -->
+-  <section class="relative z-30 -mt-12 pb-16 md:-mt-16 md:pb-24" aria-labelledby="pillars-title">
+-    <h2 id="pillars-title" class="sr-only">আমরা যা নিয়ে কাজ করি</h2>
++  <section class="section" aria-labelledby="pillars-title">
+     <div class="container-page">
+-      <ul class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+-        <li v-for="(p, i) in pillars" :key="p.title">
+-          <Reveal :delay="i * 90" class="h-full">
+-            <NuxtLink
+-              :to="p.to"
+-              class="tile group flex h-full min-h-[17rem] flex-col p-7 shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover"
+-              :class="p.tile"
+-            >
+-              <span class="stitch-frame" aria-hidden="true" :style="p.tile.includes('text-navy') ? 'border-color: rgba(11,42,64,.35)' : ''" />
+-              <span class="relative flex h-14 w-14 items-center justify-center rounded-full transition duration-300 group-hover:rotate-[-8deg]" :class="p.badge">
+-                <AppIcon :name="p.icon" :size="28" />
+-              </span>
+-              <h3 class="relative mt-6 !text-3xl font-bold" style="color: inherit">{{ p.title }}</h3>
+-              <p class="relative mt-2 flex-1 text-[1.02rem] leading-relaxed opacity-95">{{ p.text }}</p>
+-              <span class="relative mt-5 inline-flex items-center gap-1.5 font-semibold">
+-                {{ p.link }}
+-                <AppIcon name="arrow-right" :size="18" class="transition-transform duration-300 group-hover:translate-x-1" />
+-              </span>
+-            </NuxtLink>
+-          </Reveal>
++      <SectionHeading id="pillars-title" title="মানবতার পাশে, স্বাবলম্বনের পথে" />
++      <ul class="mt-8 grid divide-y-2 divide-dashed divide-blue/20 md:grid-cols-3 md:divide-x-2 md:divide-y-0">
++        <li v-for="p in pillars" :key="p.title" class="flex flex-col items-center px-6 py-6 text-center md:py-2">
++          <AppIcon :name="p.icon" :size="48" :class="p.color" />
++          <h3 class="mt-3 !text-2xl">{{ p.title }}</h3>
++          <p class="mt-2 max-w-xs text-navy/80">{{ p.text }}</p>
+         </li>
+       </ul>
++      <div class="mt-8 text-center">
++        <NuxtLink to="/about" class="btn btn-primary">আরও জানুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
++      </div>
+     </div>
+   </section>
+ </template>
+diff --git a/app/components/PostCard.vue b/app/components/PostCard.vue
+new file mode 100644
+index 0000000..15ec5e0
+--- /dev/null
++++ b/app/components/PostCard.vue
+@@ -0,0 +1,19 @@
++<script setup lang="ts">
++import type { PostItem } from '~/types/post'
++
++defineProps<{ post: PostItem }>()
++</script>
++
++<template>
++  <NuxtLink :to="post.path" class="card card-hover group flex h-full flex-col overflow-hidden">
++    <CoverImage v-if="post.cover" :src="post.cover" :alt="`${post.title} লেখার ছবি`" />
++    <div v-else class="bg-kantha flex aspect-[16/9] items-center justify-center" aria-hidden="true">
++      <span class="rounded-lg bg-blue px-4 py-1.5 font-semibold text-white">{{ post.topic }}</span>
++    </div>
++    <div class="flex flex-1 flex-col p-4">
++      <h3 class="line-clamp-2 pb-[0.15em] group-hover:text-blue">{{ post.title }}</h3>
++      <p class="mt-1 line-clamp-3 flex-1 pb-[0.2em] text-navy/80">{{ post.summary }}</p>
++      <p class="mt-3 text-sm text-navy/70"><time :datetime="post.publishedAt">{{ bnDate(post.publishedAt) }}</time></p>
++    </div>
++  </NuxtLink>
++</template>
+diff --git a/app/components/ProjectCard.vue b/app/components/ProjectCard.vue
+index a03afbd..c8ab87d 100644
+--- a/app/components/ProjectCard.vue
++++ b/app/components/ProjectCard.vue
+@@ -2,29 +2,26 @@
+ import { categories } from '~/data/categories'
+ import type { ProjectItem } from '~/types/project'
+ 
+-const props = defineProps<{ project: ProjectItem; accent?: boolean }>()
++const props = defineProps<{ project: ProjectItem }>()
+ const meta = computed(() => categories[props.project.category])
+ </script>
+ 
+ <template>
+-  <NuxtLink :to="project.path" class="card card-hover group flex h-full flex-col overflow-hidden">
+-    <!-- ক্যাটাগরির রঙের উপরের বর্ডার (carousel-এ) -->
+-    <div v-if="accent" class="h-1.5 shrink-0" :class="meta.surface" aria-hidden="true" />
+-    <div class="relative">
+-      <CoverImage :src="project.cover" :alt="`${project.title} প্রকল্পের ছবি`" :category="project.category" />
+-      <span class="absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-semibold" :class="meta.badge">
+-        {{ project.categoryLabel }}
+-      </span>
+-      <span class="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-navy">
+-        {{ project.statusLabel }}
+-      </span>
+-    </div>
+-    <div class="flex flex-1 flex-col p-5">
+-      <h3 class="text-blue group-hover:underline group-hover:underline-offset-4">{{ project.title }}</h3>
+-      <p class="mt-2 line-clamp-3 flex-1 pb-[0.2em] text-navy/80">{{ project.summary }}</p>
+-      <p class="mt-4 flex items-center gap-2 border-t border-blue/10 pt-3 text-sm font-medium text-navy/80">
++  <article class="card card-hover group flex h-full flex-col overflow-hidden">
++    <CoverImage :src="project.cover" :alt="`${project.title} কার্যক্রমের ছবি`" :category="project.category" />
++    <div class="flex flex-1 flex-col p-4">
++      <p class="flex items-center gap-2 text-sm font-semibold text-navy/75">
++        <span class="h-2.5 w-2.5 rounded-full" :class="meta.surface" aria-hidden="true" />
++        {{ project.categoryLabel }}, {{ project.statusLabel }}
++      </p>
++      <h3 class="mt-1">{{ project.title }}</h3>
++      <p class="mt-1 line-clamp-2 flex-1 pb-[0.2em] text-navy/80">{{ project.summary }}</p>
++      <p v-if="isFilled(project.beneficiaries)" class="mt-2 flex items-center gap-2 text-sm font-medium text-navy/80">
+         <AppIcon name="users" :size="16" /> উপকারভোগী: {{ project.beneficiaries }}
+       </p>
++      <NuxtLink :to="project.path" class="btn mt-4 w-full border border-blue/30 bg-surface text-blue hover:bg-blue hover:text-white" :aria-label="`${project.title}: বিস্তারিত দেখুন`">
++        বিস্তারিত দেখুন
++      </NuxtLink>
+     </div>
+-  </NuxtLink>
++  </article>
+ </template>
+diff --git a/app/components/ProjectFilter.vue b/app/components/ProjectFilter.vue
+index 52268cc..f355f2d 100644
+--- a/app/components/ProjectFilter.vue
++++ b/app/components/ProjectFilter.vue
+@@ -14,13 +14,13 @@ const tabs: { key: CategoryFilter; label: string }[] = [
+ <template>
+   <div class="space-y-5">
+     <div class="relative max-w-md">
+-      <label for="project-search" class="sr-only">প্রকল্প খুঁজুন</label>
++      <label for="project-search" class="sr-only">কার্যক্রম খুঁজুন</label>
+       <AppIcon name="search" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy/60" />
+       <input
+         id="project-search"
+         type="search"
+         :value="query"
+-        placeholder="প্রকল্পের নাম দিয়ে খুঁজুন"
++        placeholder="কার্যক্রমের নাম দিয়ে খুঁজুন"
+         class="w-full rounded-full border border-blue/20 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-blue focus:ring-2 focus:ring-sky"
+         @input="$emit('update:query', ($event.target as HTMLInputElement).value)"
+       />
+diff --git a/app/components/QuickDonate.vue b/app/components/QuickDonate.vue
+new file mode 100644
+index 0000000..10f60a4
+--- /dev/null
++++ b/app/components/QuickDonate.vue
+@@ -0,0 +1,52 @@
++<script setup lang="ts">
++import { funds } from '~/data/funds'
++
++// hero-র নিচের দ্রুত দান ফর্ম। এখানে কোনো টাকা কাটা হয় না: বেছে নেওয়া তহবিল ও অঙ্ক নিয়ে /donate পেজে যায়।
++// মোবাইল/ইমেইল URL-এ যায় না (history বা log-এ যেন না থাকে), শুধু মেমরিতে থাকে।
++const router = useRouter()
++const draftContact = useState('donor-contact', () => '')
++const form = reactive({ fund: 'general', contact: '', amount: '' })
++const errors = reactive({ contact: '', amount: '' })
++
++function submit() {
++  const amount = parseAmount(form.amount)
++  errors.contact = form.contact.trim() && !isContact(form.contact) ? 'সঠিক মোবাইল নম্বর বা ইমেইল লিখুন।' : ''
++  errors.amount = amount === null ? 'টাকার অঙ্ক লিখুন, যেমন ৫০০।' : ''
++  if (errors.contact || errors.amount) return
++  draftContact.value = form.contact.trim()
++  router.push({ path: '/donate', query: { fund: form.fund, amount: String(amount) } })
++}
++</script>
++
++<template>
++  <section class="relative z-30 -mt-16 md:-mt-18" aria-labelledby="quick-title">
++    <div class="container-page">
++      <form class="mx-auto max-w-5xl rounded-2xl border-2 border-orange bg-white p-5 shadow-card-hover md:p-6" novalidate @submit.prevent="submit">
++        <h2 id="quick-title" class="text-center !text-2xl">আপনার দান পৌঁছে দিন</h2>
++        <div class="mt-4 grid items-start gap-3 md:grid-cols-[1.2fr_1.3fr_1fr_auto]">
++          <div>
++            <label for="q-fund" class="text-sm font-semibold">তহবিল</label>
++            <select id="q-fund" v-model="form.fund" class="field">
++              <option v-for="f in funds" :key="f.slug" :value="f.slug">{{ f.title }}</option>
++            </select>
++          </div>
++          <div>
++            <label for="q-contact" class="text-sm font-semibold">মোবাইল বা ইমেইল (ঐচ্ছিক)</label>
++            <input id="q-contact" v-model="form.contact" type="text" class="field" placeholder="01XXXXXXXXX" :aria-invalid="!!errors.contact" aria-describedby="q-contact-err" />
++            <p id="q-contact-err" class="text-sm text-pink" role="alert">{{ errors.contact }}</p>
++          </div>
++          <div>
++            <label for="q-amount" class="text-sm font-semibold">পরিমাণ (টাকা)</label>
++            <input id="q-amount" v-model="form.amount" type="text" inputmode="numeric" class="field" placeholder="৳ ৫০০" :aria-invalid="!!errors.amount" aria-describedby="q-amount-err" />
++            <p id="q-amount-err" class="text-sm text-pink" role="alert">{{ errors.amount }}</p>
++          </div>
++          <button type="submit" class="btn btn-primary md:mt-7">দান করুন</button>
++        </div>
++        <p class="mt-3 text-center text-sm text-navy/75">
++          পরের পেজে বিকাশ, নগদ, রকেট ও ব্যাংকের তথ্য পাবেন।
++          <NuxtLink to="/blog/safe-donation" class="font-semibold text-blue underline underline-offset-4">নিরাপদে দান করার নিয়ম</NuxtLink>
++        </p>
++      </form>
++    </div>
++  </section>
++</template>
+diff --git a/app/components/SectionHeading.vue b/app/components/SectionHeading.vue
+index 1b26e06..17569ed 100644
+--- a/app/components/SectionHeading.vue
++++ b/app/components/SectionHeading.vue
+@@ -1,26 +1,14 @@
+ <script setup lang="ts">
+-// accent: সেকশনে একটাই accent রঙ। ছোট লেখার রঙ শুধু contrast-নিরাপদ শেড।
+ const props = withDefaults(
+-  defineProps<{
+-    title: string
+-    eyebrow?: string
+-    subtitle?: string
+-    align?: 'left' | 'center'
+-    accent?: 'blue' | 'green' | 'sky' | 'pink' | 'orange'
+-    as?: 'h1' | 'h2'
+-  }>(),
+-  { align: 'center', accent: 'blue', as: 'h2' },
++  defineProps<{ title: string; subtitle?: string; align?: 'left' | 'center'; as?: 'h1' | 'h2' }>(),
++  { align: 'center', as: 'h2' },
+ )
+-
+-const eyebrowColor = { blue: 'text-blue', green: 'text-green-700', sky: 'text-sky-700', pink: 'text-pink', orange: 'text-blue' }
+-const barColor = { blue: 'bg-blue', green: 'bg-green', sky: 'bg-sky', pink: 'bg-pink', orange: 'bg-orange' }
+ </script>
+ 
+ <template>
+   <div :class="props.align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'">
+-    <p v-if="eyebrow" class="mb-2 text-sm font-semibold" :class="eyebrowColor[props.accent]">{{ eyebrow }}</p>
+     <component :is="props.as" class="balance">{{ title }}</component>
+-    <span class="stitch mt-5 w-28" :class="props.align === 'center' ? 'mx-auto' : ''" aria-hidden="true" />
+-    <p v-if="subtitle" class="mt-4 text-lg text-navy/80">{{ subtitle }}</p>
++    <span class="stitch mt-3 w-20" :class="props.align === 'center' ? 'mx-auto' : ''" aria-hidden="true" />
++    <p v-if="subtitle" class="mt-3 text-navy/80">{{ subtitle }}</p>
+   </div>
+ </template>
+diff --git a/app/components/SiteFooter.vue b/app/components/SiteFooter.vue
+index dead9e2..70bd470 100644
+--- a/app/components/SiteFooter.vue
++++ b/app/components/SiteFooter.vue
+@@ -1,68 +1,49 @@
+ <script setup lang="ts">
+-import { site, navItems } from '~/data/site'
+-
++import { footerColumns, site } from '~/data/site'
+ </script>
+ 
+ <template>
+   <footer class="bg-blue-900 text-white">
+-    <!-- পাঁচ রঙের সেলাই-রেখা -->
+     <span class="stitch !h-1.5 !rounded-none" aria-hidden="true" />
+ 
+-    <div class="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+-      <div class="lg:col-span-2">
++    <div class="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
++      <div class="col-span-2 md:col-span-3 lg:col-span-1">
+         <!-- লোগোর রঙ গাঢ় নীল, তাই গাঢ় footer-এ সাদা জমিনে বসানো -->
+-        <NuxtLink to="/" class="inline-block rounded-2xl bg-white p-3" aria-label="ঐক্য — হোম পেজ">
+-          <img :src="site.logo" alt="ঐক্য সংগঠনের লোগো" width="1178" height="1275" loading="lazy" class="h-24 w-auto" />
++        <NuxtLink to="/" class="inline-block rounded-xl bg-white p-2.5" aria-label="ঐক্য, হোম পেজ">
++          <img :src="site.logo" alt="ঐক্য সংগঠনের লোগো" width="1178" height="1275" loading="lazy" class="h-20 w-auto" />
+         </NuxtLink>
+-        <p class="mt-5 max-w-md text-white/85">
+-          {{ site.tagline }}। আমরা একটি অলাভজনক স্বেচ্ছাসেবী সংগঠন। শিক্ষা, পুষ্টি ও আশ্রয়ের মাধ্যমে
+-          মানুষকে নিজের পায়ে দাঁড়াতে সাহায্য করাই আমাদের কাজ।
++        <p class="mt-4 max-w-sm text-white/85">
++          {{ site.tagline }}। শিক্ষা, পুষ্টি ও আশ্রয়ের মাধ্যমে মানুষকে নিজের পায়ে দাঁড়াতে সাহায্য করাই আমাদের কাজ।
+         </p>
+-        <div class="mt-6 flex flex-wrap gap-3">
+-          <a :href="site.facebookPage" target="_blank" rel="noopener noreferrer" class="btn border-2 border-white/40 !py-2 text-white hover:bg-white hover:text-blue-900">
+-            <AppIcon name="facebook" :size="18" /> ফেসবুক পেজ
++        <ul class="mt-4 space-y-2 text-sm text-white/85">
++          <li class="flex gap-2"><AppIcon name="pin" :size="18" class="mt-0.5 shrink-0" /> <span>{{ site.address }}</span></li>
++          <li class="flex gap-2"><AppIcon name="phone" :size="18" class="mt-0.5 shrink-0" /> <a :href="`tel:${site.phoneHref}`" class="hover:underline">{{ site.phoneDisplay }}</a></li>
++          <li class="flex gap-2"><AppIcon name="mail" :size="18" class="mt-0.5 shrink-0" /> <a :href="`mailto:${site.email}`" class="[overflow-wrap:anywhere] hover:underline">{{ site.email }}</a></li>
++        </ul>
++        <div class="mt-4 flex gap-2">
++          <a :href="site.facebookPage" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 hover:bg-white hover:text-blue-900" aria-label="ফেসবুক পেজ">
++            <AppIcon name="facebook" />
+           </a>
+-          <a :href="site.facebookGroup" target="_blank" rel="noopener noreferrer" class="btn border-2 border-white/40 !py-2 text-white hover:bg-white hover:text-blue-900">
+-            <AppIcon name="users" :size="18" /> ফেসবুক গ্রুপ
++          <a :href="site.facebookGroup" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 hover:bg-white hover:text-blue-900" aria-label="ফেসবুক গ্রুপ">
++            <AppIcon name="users" />
+           </a>
+         </div>
+       </div>
+ 
+-      <nav aria-label="ফুটার মেনু">
+-        <h2 class="!text-lg !font-semibold !text-white">দ্রুত লিংক</h2>
+-        <ul class="mt-4 space-y-2">
+-          <li v-for="item in navItems" :key="item.to">
+-            <NuxtLink :to="item.to" class="text-white/85 underline-offset-4 hover:text-white hover:underline">
+-              {{ item.label }}
+-            </NuxtLink>
+-          </li>
+-          <li>
+-            <NuxtLink to="/donate" class="text-white/85 underline-offset-4 hover:text-white hover:underline">দান করুন</NuxtLink>
++      <nav v-for="col in footerColumns" :key="col.title" :aria-label="col.title">
++        <h2 class="!text-lg !font-semibold !text-white">{{ col.title }}</h2>
++        <ul class="mt-3 space-y-2">
++          <li v-for="item in col.items" :key="item.to">
++            <NuxtLink :to="item.to" class="text-white/85 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
+           </li>
+         </ul>
+       </nav>
+-
+-      <div>
+-        <h2 class="!text-lg !font-semibold !text-white">যোগাযোগ</h2>
+-        <ul class="mt-4 space-y-3 text-white/85">
+-          <li class="flex gap-3"><AppIcon name="pin" class="mt-1 shrink-0" /> <span>{{ site.address }}</span></li>
+-          <li class="flex gap-3">
+-            <AppIcon name="phone" class="mt-1 shrink-0" />
+-            <a :href="`tel:${site.phoneHref}`" class="hover:text-white hover:underline">{{ site.phoneDisplay }}</a>
+-          </li>
+-          <li class="flex gap-3">
+-            <AppIcon name="mail" class="mt-1 shrink-0" />
+-            <a :href="`mailto:${site.email}`" class="[overflow-wrap:anywhere] hover:text-white hover:underline">{{ site.email }}</a>
+-          </li>
+-        </ul>
+-      </div>
+     </div>
+ 
+     <div class="border-t border-white/15">
+-      <div class="container-page flex flex-col gap-2 py-5 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
+-        <p>© ঐক্য (Oikko)। সর্বস্বত্ব সংরক্ষিত।<template v-if="site.registration"> · {{ site.registration }}</template></p>
+-        <p>{{ site.domain }} · ২০১৫ থেকে মানবতার পাশে</p>
+-      </div>
++      <p class="container-page py-4 text-center text-sm text-white/80">
++        © ঐক্য (Oikko)। সর্বস্বত্ব সংরক্ষিত।<template v-if="site.registration"> {{ site.registration }}</template>
++      </p>
+     </div>
+   </footer>
+ </template>
+diff --git a/app/components/SiteHeader.vue b/app/components/SiteHeader.vue
+index f0a5965..b5736c5 100644
+--- a/app/components/SiteHeader.vue
++++ b/app/components/SiteHeader.vue
+@@ -1,149 +1,118 @@
+ <script setup lang="ts">
+-import { site, navItems } from '~/data/site'
++import { menuItems, navItems, site } from '~/data/site'
+ 
++// ভাসমান header: গোল কোণের সাদা পাত, hero-র ছবির উপর বসে থাকে। পাশের মেনু native <dialog> (Esc ও focus ব্রাউজার সামলায়)।
+ const route = useRoute()
++const menu = ref<HTMLDialogElement | null>(null)
+ const open = ref(false)
+ const scrolled = ref(false)
+-const toggleBtn = ref<HTMLButtonElement | null>(null)
+ 
+ /** বর্তমান পেজ active: হোম শুধু "/" -এ, বাকিগুলো উপ-পাথেও (যেমন /projects/slug) */
+ function isActive(to: string) {
+   return to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`)
+ }
+ 
+-function onScroll() {
+-  scrolled.value = window.scrollY > 8
++function openMenu() {
++  menu.value?.showModal()
++  open.value = true
++  document.documentElement.style.overflow = 'hidden'
+ }
+-function onKeydown(e: KeyboardEvent) {
+-  if (e.key === 'Escape' && open.value) {
+-    open.value = false
+-    toggleBtn.value?.focus()
+-  }
++function closeMenu() {
++  menu.value?.close()
+ }
+-function onResize() {
+-  if (window.innerWidth >= 1024) open.value = false
++function onClosed() {
++  open.value = false
++  document.documentElement.style.overflow = ''
+ }
++const onScroll = () => (scrolled.value = window.scrollY > 8)
+ 
+ onMounted(() => {
+   onScroll()
+   window.addEventListener('scroll', onScroll, { passive: true })
+-  window.addEventListener('keydown', onKeydown)
+-  window.addEventListener('resize', onResize)
+ })
+ onBeforeUnmount(() => {
+   window.removeEventListener('scroll', onScroll)
+-  window.removeEventListener('keydown', onKeydown)
+-  window.removeEventListener('resize', onResize)
+   document.documentElement.style.overflow = ''
+ })
+-
+-// পেজ বদলালে মেনু বন্ধ; মেনু খোলা থাকলে পেছনের স্ক্রল বন্ধ
+-watch(() => route.fullPath, () => (open.value = false))
+-watch(open, (v) => {
+-  document.documentElement.style.overflow = v ? 'hidden' : ''
+-})
++watch(() => route.fullPath, closeMenu)
+ </script>
+ 
+ <template>
+-  <header
+-    class="sticky top-0 z-50 border-b transition-[background-color,box-shadow,backdrop-filter] duration-200"
+-    :class="
+-      scrolled || open
+-        ? 'border-blue/10 bg-white/80 shadow-sm backdrop-blur-md'
+-        : 'border-transparent bg-white'
+-    "
+-  >
+-    <div class="container-page flex h-16 items-center justify-between gap-4 md:h-20">
+-      <!-- শুধু লোগো: উচ্চতা বেঁধে দেওয়া, প্রস্থ আপনাআপনি অনুপাত মেনে চলে; header-এর উপর-নিচে ৮px ফাঁক -->
+-      <NuxtLink to="/" class="flex shrink-0 items-center py-2" aria-label="ঐক্য — হোম পেজ">
+-        <img :src="site.logo" alt="ঐক্য সংগঠনের লোগো" width="1178" height="1275" class="h-12 w-auto md:h-16" />
+-      </NuxtLink>
+-
+-      <!-- ডেস্কটপ মেনু -->
+-      <nav class="hidden items-center gap-1 lg:flex" aria-label="প্রধান মেনু">
+-        <NuxtLink
+-          v-for="item in navItems"
+-          :key="item.to"
+-          :to="item.to"
+-          class="rounded-full px-4 py-2 font-medium transition-colors duration-200"
+-          :class="isActive(item.to) ? 'bg-surface text-blue' : 'text-navy hover:bg-surface hover:text-blue'"
+-          :aria-current="isActive(item.to) ? 'page' : undefined"
+-        >
+-          {{ item.label }}
+-        </NuxtLink>
+-        <NuxtLink to="/donate" class="btn btn-donate ml-3 !py-2">
+-          <AppIcon name="heart" :size="18" /> দান করুন
++  <header class="pointer-events-none sticky top-0 z-50 h-(--header-h) pt-2 md:pt-3">
++    <div class="container-page">
++      <div
++        class="pointer-events-auto flex h-16 items-center justify-between gap-3 rounded-2xl border border-blue/10 px-3 backdrop-blur-md transition-[background-color,box-shadow] duration-200 md:h-[4.5rem] md:px-4"
++        :class="scrolled ? 'bg-white/95 shadow-card-hover' : 'bg-white/90 shadow-card'"
++      >
++        <NuxtLink to="/" class="flex shrink-0 items-center" aria-label="ঐক্য, হোম পেজ">
++          <img :src="site.logo" alt="ঐক্য সংগঠনের লোগো" width="1178" height="1275" class="h-13 w-auto md:h-15" />
+         </NuxtLink>
+-      </nav>
+ 
+-      <!-- মোবাইলে hamburger -->
+-      <button
+-        ref="toggleBtn"
+-        type="button"
+-        class="inline-flex h-11 w-11 items-center justify-center rounded-full text-blue transition-colors hover:bg-surface lg:hidden"
+-        :aria-expanded="open"
+-        aria-controls="mobile-menu"
+-        :aria-label="open ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন'"
+-        @click="open = !open"
+-      >
+-        <AppIcon :name="open ? 'close' : 'menu'" :size="26" />
+-      </button>
++        <nav class="hidden items-center lg:flex" aria-label="প্রধান মেনু">
++          <NuxtLink
++            v-for="item in navItems"
++            :key="item.to"
++            :to="item.to"
++            class="rounded-lg px-3 py-2 font-medium transition-colors duration-200"
++            :class="isActive(item.to) ? 'bg-surface text-blue' : 'text-navy hover:bg-surface hover:text-blue'"
++            :aria-current="isActive(item.to) ? 'page' : undefined"
++          >
++            {{ item.label }}
++          </NuxtLink>
++        </nav>
++
++        <div class="flex items-center gap-2">
++          <NuxtLink to="/donate" class="btn btn-donate !px-4 !py-2"><AppIcon name="heart" :size="18" /> দান করুন</NuxtLink>
++          <button
++            type="button"
++            class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-blue hover:bg-surface"
++            :aria-expanded="open"
++            aria-controls="site-menu"
++            aria-label="মেনু খুলুন"
++            @click="openMenu"
++          >
++            <AppIcon name="menu" :size="26" />
++          </button>
++        </div>
++      </div>
+     </div>
+ 
+-    <!-- মোবাইল মেনু (slide-down) -->
+-    <Transition name="slide" :duration="200">
+-      <nav
+-        v-if="open"
+-        id="mobile-menu"
+-        class="absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-blue/10 bg-white shadow-lg lg:hidden"
+-        aria-label="মোবাইল মেনু"
+-      >
+-        <ul class="container-page flex flex-col gap-1 py-4">
+-          <li v-for="item in navItems" :key="item.to">
+-            <NuxtLink
+-              :to="item.to"
+-              class="flex items-center justify-between rounded-2xl px-4 py-3 text-lg font-medium"
+-              :class="isActive(item.to) ? 'bg-surface text-blue' : 'text-navy hover:bg-surface'"
+-              :aria-current="isActive(item.to) ? 'page' : undefined"
+-            >
+-              {{ item.label }}
+-              <AppIcon name="chevron-right" :size="18" />
+-            </NuxtLink>
+-          </li>
+-          <li class="pt-2">
+-            <NuxtLink to="/donate" class="btn btn-donate w-full">
+-              <AppIcon name="heart" :size="18" /> দান করুন
+-            </NuxtLink>
+-          </li>
+-        </ul>
+-        <button
+-          type="button"
+-          class="container-page flex w-full items-center justify-center gap-2 pb-4 font-medium text-blue"
+-          @click="open = false"
+-        >
+-          <AppIcon name="close" :size="18" /> মেনু বন্ধ করুন
+-        </button>
+-      </nav>
+-    </Transition>
++    <dialog
++      id="site-menu"
++      ref="menu"
++      class="pointer-events-auto fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-[min(20rem,86vw)] bg-white p-0 text-navy backdrop:bg-navy/60"
++      aria-label="সাইটের মেনু"
++      @close="onClosed"
++      @click.self="closeMenu"
++    >
++      <div class="flex min-h-full flex-col p-5">
++        <div class="flex items-center justify-between">
++          <img :src="site.logo" alt="" width="1178" height="1275" class="h-16 w-auto" />
++          <button type="button" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg hover:bg-surface" aria-label="মেনু বন্ধ করুন" @click="closeMenu">
++            <AppIcon name="close" :size="26" />
++          </button>
++        </div>
++        <nav class="mt-4" aria-label="সব পেজ">
++          <ul class="space-y-1">
++            <li v-for="item in menuItems" :key="item.to">
++              <NuxtLink
++                :to="item.to"
++                class="flex items-center justify-between rounded-lg px-3 py-2.5 text-lg font-medium"
++                :class="isActive(item.to) ? 'bg-surface text-blue' : 'hover:bg-surface'"
++                :aria-current="isActive(item.to) ? 'page' : undefined"
++                @click="closeMenu"
++              >
++                {{ item.label }} <AppIcon name="chevron-right" :size="18" />
++              </NuxtLink>
++            </li>
++          </ul>
++        </nav>
++        <NuxtLink to="/donate" class="btn btn-donate mt-5 w-full" @click="closeMenu"><AppIcon name="heart" :size="18" /> দান করুন</NuxtLink>
++        <div class="mt-auto space-y-1 pt-6 text-sm text-navy/75">
++          <a :href="`tel:${site.phoneHref}`" class="block hover:underline">{{ site.phoneDisplay }}</a>
++          <a :href="`mailto:${site.email}`" class="block [overflow-wrap:anywhere] hover:underline">{{ site.email }}</a>
++        </div>
++      </div>
++    </dialog>
+   </header>
+ </template>
+-
+-<style scoped>
+-.slide-enter-active,
+-.slide-leave-active {
+-  transition:
+-    opacity 200ms ease,
+-    transform 200ms ease;
+-}
+-.slide-enter-from,
+-.slide-leave-to {
+-  opacity: 0;
+-  transform: translateY(-8px);
+-}
+-@media (prefers-reduced-motion: reduce) {
+-  .slide-enter-active,
+-  .slide-leave-active {
+-    transition: none;
+-  }
+-}
+-</style>
+diff --git a/app/components/StatCounter.vue b/app/components/StatCounter.vue
+index 9baaac8..15b4e15 100644
+--- a/app/components/StatCounter.vue
++++ b/app/components/StatCounter.vue
+@@ -7,12 +7,12 @@ const { el, value: current } = useCountUp(props.value ?? 0)
+ const numText = computed(() => (props.plain ? toBn(props.value ?? 0) : formatBn(current.value)))
+ const shown = computed(() => props.text ?? `${numText.value}${props.suffix ?? ''}`)
+ // গোনার সময় সংখ্যার প্রস্থ বদলে লাফ না দিতে চূড়ান্ত সংখ্যার প্রস্থ আগেই ধরে রাখি
+-const finalLength = computed(() => (props.text ?? `${props.plain ? toBn(props.value ?? 0) : formatBn(props.value ?? 0)}${props.suffix ?? ''}`).length)
++const finalLength = computed(() => `${props.plain ? toBn(props.value ?? 0) : formatBn(props.value ?? 0)}${props.suffix ?? ''}`.length)
+ </script>
+ 
+ <template>
+   <div ref="el" class="text-center">
+-    <p class="inline-block text-center font-display text-4xl font-bold sm:text-5xl md:text-6xl" :class="dark ? 'text-white' : 'text-blue'" :style="{ minWidth: `${finalLength * 0.62}em` }">{{ shown }}</p>
++    <p class="inline-block text-center font-display font-bold" :class="[dark ? 'text-white' : 'text-blue', text ? 'text-3xl sm:text-4xl xl:text-5xl' : 'text-4xl sm:text-5xl']" :style="text ? undefined : { minWidth: `${finalLength * 0.62}em` }">{{ shown }}</p>
+     <p class="mt-1 font-medium" :class="dark ? 'text-white/90' : 'text-navy/80'">{{ label }}</p>
+   </div>
+ </template>
+diff --git a/app/components/VideoSection.vue b/app/components/VideoSection.vue
+new file mode 100644
+index 0000000..fbf9c05
+--- /dev/null
++++ b/app/components/VideoSection.vue
+@@ -0,0 +1,33 @@
++<script setup lang="ts">
++import { video } from '~/data/videos'
++
++// ক্লিক করার আগে শুধু ভিডিওর ছবি আসে; player লোড হয় ক্লিকের পরে (দ্রুত পেজ)।
++const playing = ref(false)
++const show = !!video.youtubeId || import.meta.dev
++</script>
++
++<template>
++  <section v-if="show" class="section" aria-labelledby="video-title">
++    <div class="container-page">
++      <SectionHeading id="video-title" :title="video.title" />
++      <div class="relative mx-auto mt-8 aspect-video max-w-5xl overflow-hidden rounded-2xl bg-blue-900 shadow-card">
++        <iframe
++          v-if="playing"
++          :src="`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`"
++          :title="video.title"
++          class="h-full w-full border-0"
++          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
++          allowfullscreen
++        />
++        <button v-else-if="video.youtubeId" type="button" class="group absolute inset-0 cursor-pointer" aria-label="ভিডিও চালান" @click="playing = true">
++          <img :src="`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`" alt="" loading="lazy" class="h-full w-full object-cover" />
++          <span class="absolute left-1/2 top-1/2 flex h-18 w-18 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-orange text-navy shadow-lg group-hover:bg-yellow">
++            <AppIcon name="play" :size="32" />
++          </span>
++        </button>
++        <!-- শুধু ডেভেলপমেন্টে দেখায় -->
++        <p v-else class="absolute inset-0 flex items-center justify-center p-6 text-center text-white">ভিডিও দেখাতে data/videos.ts-এ youtubeId বসান।</p>
++      </div>
++    </div>
++  </section>
++</template>
+diff --git a/app/components/YearlyWork.vue b/app/components/YearlyWork.vue
+index 2795c49..8d01d76 100644
+--- a/app/components/YearlyWork.vue
++++ b/app/components/YearlyWork.vue
+@@ -2,8 +2,8 @@
+ import { categories } from '~/data/categories'
+ import type { ProjectItem } from '~/types/project'
+ 
+-// "বছর ধরে আমাদের কাজ": প্রকল্পের date থেকে বছর বের করে ট্যাব বানায়। হাতে লেখা কোনো তালিকা নেই,
+-// নতুন বছরের প্রকল্প যোগ করলে নতুন ট্যাব নিজে থেকেই আসে। কোনো প্রকল্পে বছর না থাকলে সেটি এখানে আসে না।
++// "বছর ধরে আমাদের কাজ": কার্যক্রমের date থেকে বছর বের করে ট্যাব বানায়। হাতে লেখা কোনো তালিকা নেই,
++// নতুন বছরের কার্যক্রম যোগ করলে নতুন ট্যাব নিজে থেকেই আসে। কোনো কার্যক্রমে বছর না থাকলে সেটি এখানে আসে না।
+ const props = defineProps<{ projects: ProjectItem[] }>()
+ 
+ const byYear = computed(() => {
+@@ -37,7 +37,7 @@ function onKey(e: KeyboardEvent) {
+ <template>
+   <section v-if="years.length" class="section" aria-labelledby="yearly-title">
+     <div class="container-page">
+-      <SectionHeading id="yearly-title" eyebrow="বছরের পর বছর" title="বছর ধরে আমাদের কাজ" accent="blue" />
++      <SectionHeading id="yearly-title" title="বছর ধরে আমাদের কাজ" />
+ 
+       <div class="mt-10 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="বছর বেছে নিন" @keydown="onKey">
+         <button
+@@ -60,7 +60,7 @@ function onKey(e: KeyboardEvent) {
+       <div id="year-panel" role="tabpanel" :aria-labelledby="`year-tab-${active}`" class="mt-6">
+         <p class="text-lg">
+           <span class="font-semibold text-blue">{{ toBn(active ?? 0) }}</span> সালে
+-          <span class="font-semibold">{{ toBn(items.length) }}টি</span> প্রকল্প<span v-if="total > 0">, মোট উপকারভোগী
++          <span class="font-semibold">{{ toBn(items.length) }}টি</span> কার্যক্রম<span v-if="total > 0">, মোট উপকারভোগী
+             <span class="font-semibold text-green-700">{{ formatBn(total) }}</span> জন</span>।
+         </p>
+ 
+@@ -73,7 +73,7 @@ function onKey(e: KeyboardEvent) {
+         </div>
+ 
+         <div class="mt-8 text-center">
+-          <NuxtLink to="/projects" class="btn btn-outline">সব প্রকল্প দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
++          <NuxtLink to="/projects" class="btn btn-outline">সব কার্যক্রম দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+         </div>
+       </div>
+     </div>
+diff --git a/app/composables/useFormSubmit.ts b/app/composables/useFormSubmit.ts
+new file mode 100644
+index 0000000..d42ffaf
+--- /dev/null
++++ b/app/composables/useFormSubmit.ts
+@@ -0,0 +1,49 @@
++import { site } from '~/data/site'
++
++export type SubmitStatus = 'idle' | 'sending' | 'sent' | 'mailto' | 'error'
++
++/**
++ * সব ফর্ম (যোগাযোগ, যুক্ত হোন, দান নিশ্চিতকরণ, newsletter) এক পথে পাঠায়।
++ * Formspree ID বসানো থাকলে সরাসরি পাঠায়। না থাকলে দর্শকের ইমেইল অ্যাপে লেখা বসিয়ে খোলে:
++ * তখন status 'mailto', অর্থাৎ দর্শককে নিজে Send চাপতে হবে ("পাঠানো হয়েছে" বলা যাবে না)।
++ */
++export function useFormSubmit() {
++  const status = ref<SubmitStatus>('idle')
++  const mailtoHref = ref('')
++  const messageText = ref('')
++  const configured = !site.formspreeEndpoint.includes('[YOUR_ID]')
++
++  async function send(subject: string, fields: Record<string, string>, honeypot = '') {
++    // honeypot ভরা থাকলে এটি বট। সফল দেখিয়ে চুপচাপ বাদ দিই।
++    if (honeypot) {
++      status.value = 'sent'
++      return
++    }
++    messageText.value = Object.entries(fields)
++      .filter(([, v]) => v.trim())
++      .map(([k, v]) => `${k}: ${v.trim()}`)
++      .join('\n')
++    mailtoHref.value = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageText.value)}`
++
++    if (!configured) {
++      status.value = 'mailto'
++      window.location.href = mailtoHref.value
++      return
++    }
++    status.value = 'sending'
++    try {
++      await $fetch(site.formspreeEndpoint, {
++        method: 'POST',
++        headers: { Accept: 'application/json' },
++        body: { _subject: subject, ...fields },
++      })
++      status.value = 'sent'
++    } catch {
++      status.value = 'error'
++    }
++  }
++
++  const reset = () => (status.value = 'idle')
++
++  return { status, mailtoHref, messageText, send, reset }
++}
+diff --git a/app/data/donation.ts b/app/data/donation.ts
+index 3fd398a..36e7704 100644
+--- a/app/data/donation.ts
++++ b/app/data/donation.ts
+@@ -1,9 +1,6 @@
+ // দান-সংক্রান্ত তথ্য। নম্বরগুলো আপনার দেওয়া, আমি কিছু বানাইনি। [ ] চিহ্নিত অংশ এখনো ফাঁকা।
+ // প্রকাশের আগে নম্বরগুলো আরেকবার মিলিয়ে নিন: ভুল নম্বর মানে দাতার টাকা অন্য কারও কাছে যেতে পারে।
+ 
+-/** true হলে এখনো placeholder আছে (কপি button নিষ্ক্রিয় দেখানো যাবে) */
+-export const isPlaceholder = (value: string) => value.startsWith('[')
+-
+ export interface MobileBanking {
+   id: 'bkash' | 'nagad' | 'rocket'
+   name: string
+diff --git a/app/data/funds.ts b/app/data/funds.ts
+new file mode 100644
+index 0000000..4f6d5db
+--- /dev/null
++++ b/app/data/funds.ts
+@@ -0,0 +1,28 @@
++import type { ProjectCategory } from './categories'
++
++// দানের তহবিল। হোম, /funds, /donate ও দ্রুত দান ফর্ম এই তালিকা থেকেই আসে।
++// TODO: তহবিলগুলো আপনাদের প্রকল্পের ক্যাটাগরি থেকে সাজানো। যে তহবিলের আলাদা হিসাব রাখেন না,
++// সেটি মুছে দিন: দাতা যে তহবিল বেছে নেবেন, টাকা সেই কাজেই লাগবে বলে ধরে নেবেন।
++// image: public/img/funds/-এ ছবি রেখে '/img/funds/নাম.jpg' দিন (ঐচ্ছিক)
++
++export interface Fund {
++  slug: string
++  title: string
++  summary: string
++  category: ProjectCategory | 'general'
++  image?: string
++}
++
++export const funds: Fund[] = [
++  { slug: 'general', title: 'সাধারণ তহবিল', category: 'general', summary: 'যে কাজে যখন বেশি প্রয়োজন, সেখানেই এই তহবিলের টাকা ব্যবহার হয়।' },
++  { slug: 'education', title: 'শিক্ষা তহবিল', category: 'education', summary: 'গরিব শিক্ষার্থীদের বৃত্তি ও শিক্ষাসামগ্রী, যেন অভাবে পড়া থেমে না যায়।' },
++  { slug: 'food', title: 'খাদ্য সহায়তা তহবিল', category: 'food', summary: 'ঈদে ও প্রয়োজনের সময় অসহায় পরিবারের ঘরে খাবার পৌঁছে দিতে।' },
++  { slug: 'winter', title: 'শীতবস্ত্র তহবিল', category: 'clothing', summary: 'উত্তরের জনপদে শীতার্ত মানুষের হাতে গরম কাপড় তুলে দিতে।' },
++  { slug: 'disaster', title: 'দুর্যোগ সহায়তা তহবিল', category: 'disaster', summary: 'বন্যা ও অন্য দুর্যোগে খাবার, বিশুদ্ধ পানি ও জরুরি সামগ্রী পৌঁছাতে।' },
++  { slug: 'self-reliance', title: 'স্বাবলম্বী তহবিল', category: 'selfreliance', summary: 'পরিবারকে নিজের আয়ের পথ গড়ে নিতে সহায়তা করতে।' },
++]
++
++export const findFund = (slug: unknown): Fund | undefined => funds.find((f) => f.slug === slug)
++
++/** দ্রুত বেছে নেওয়ার টাকার অঙ্ক */
++export const quickAmounts = [100, 500, 1000, 5000]
+diff --git a/app/data/gallery.ts b/app/data/gallery.ts
+index 5a66326..06c9681 100644
+--- a/app/data/gallery.ts
++++ b/app/data/gallery.ts
+@@ -1,7 +1,7 @@
+ import type { ProjectCategory } from './categories'
+ 
+ // TODO: আসল ছবি public/img/gallery/-তে রেখে src: '/img/gallery/নাম.jpg' দিন এবং alt ও caption বদলান।
+-// src না থাকলে রঙিন placeholder দেখায়। width/height দিলে masonry grid-এ লাফ (layout shift) হয় না।
++// src না থাকলে রঙিন placeholder দেখায়। caption ফাঁকা থাকলে কিছু দেখায় না। width/height দিলে masonry grid-এ লাফ (layout shift) হয় না।
+ 
+ export interface GalleryItem {
+   id: string
+@@ -15,16 +15,16 @@ export interface GalleryItem {
+ 
+ // placeholder-এর আকার বিভিন্ন রাখা হয়েছে, যাতে masonry layout পরীক্ষা করা যায়
+ export const gallery: GalleryItem[] = [
+-  { id: 'g1', category: 'food', alt: '[ঈদে খাবার বিতরণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1200, height: 800 },
+-  { id: 'g2', category: 'education', alt: '[শিক্ষা বৃত্তি অনুষ্ঠানের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 800, height: 1000 },
+-  { id: 'g3', category: 'clothing', alt: '[বস্ত্র বিতরণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1200, height: 900 },
+-  { id: 'g4', category: 'disaster', alt: '[বন্যার্তদের সহায়তার ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1000, height: 1200 },
+-  { id: 'g5', category: 'environment', alt: '[বৃক্ষরোপণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1200, height: 800 },
+-  { id: 'g6', category: 'selfreliance', alt: '[স্বাবলম্বী প্রকল্পের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 900, height: 900 },
+-  { id: 'g7', category: 'food', alt: '[খাদ্য বিতরণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 800, height: 1100 },
+-  { id: 'g8', category: 'education', alt: '[শিক্ষার্থীদের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1200, height: 800 },
+-  { id: 'g9', category: 'clothing', alt: '[শীতবস্ত্র বিতরণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1000, height: 1000 },
+-  { id: 'g10', category: 'environment', alt: '[গাছ লাগানোর ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 800, height: 1000 },
+-  { id: 'g11', category: 'disaster', alt: '[ত্রাণ বিতরণের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1200, height: 800 },
+-  { id: 'g12', category: 'selfreliance', alt: '[স্বেচ্ছাসেবকদের ছবির বর্ণনা]', caption: '[ক্যাপশন]', width: 1100, height: 800 },
++  { id: 'g1', category: 'food', alt: 'খাদ্য কার্যক্রম', caption: '', width: 1200, height: 800 },
++  { id: 'g2', category: 'education', alt: 'শিক্ষা কার্যক্রম', caption: '', width: 800, height: 1000 },
++  { id: 'g3', category: 'clothing', alt: 'বস্ত্র কার্যক্রম', caption: '', width: 1200, height: 900 },
++  { id: 'g4', category: 'disaster', alt: 'দুর্যোগ সহায়তা কার্যক্রম', caption: '', width: 1000, height: 1200 },
++  { id: 'g5', category: 'environment', alt: 'পরিবেশ কার্যক্রম', caption: '', width: 1200, height: 800 },
++  { id: 'g6', category: 'selfreliance', alt: 'স্বাবলম্বন কার্যক্রম', caption: '', width: 900, height: 900 },
++  { id: 'g7', category: 'food', alt: 'খাদ্য কার্যক্রম', caption: '', width: 800, height: 1100 },
++  { id: 'g8', category: 'education', alt: 'শিক্ষা কার্যক্রম', caption: '', width: 1200, height: 800 },
++  { id: 'g9', category: 'clothing', alt: 'বস্ত্র কার্যক্রম', caption: '', width: 1000, height: 1000 },
++  { id: 'g10', category: 'environment', alt: 'পরিবেশ কার্যক্রম', caption: '', width: 800, height: 1000 },
++  { id: 'g11', category: 'disaster', alt: 'দুর্যোগ সহায়তা কার্যক্রম', caption: '', width: 1200, height: 800 },
++  { id: 'g12', category: 'selfreliance', alt: 'স্বাবলম্বন কার্যক্রম', caption: '', width: 1100, height: 800 },
+ ]
+diff --git a/app/data/join.ts b/app/data/join.ts
+new file mode 100644
+index 0000000..e340968
+--- /dev/null
++++ b/app/data/join.ts
+@@ -0,0 +1,19 @@
++import type { IconName } from '~/components/AppIcon.vue'
++
++// "আমাদের সাথে যুক্ত হোন": হোমের রঙিন টাইল ও /join পেজের ফর্ম।
++// TODO: যে ধরনের সদস্যপদ আপনাদের নেই, সেটি মুছে দিন। চাঁদা বা শর্ত থাকলে text-এ লিখুন।
++export interface JoinType {
++  key: 'regular-donor' | 'donor-member' | 'volunteer' | 'promoter'
++  title: string
++  text: string
++  icon: IconName
++  /** টাইলের রঙ (contrast-নিরাপদ জোড়া) */
++  tone: string
++}
++
++export const joinTypes: JoinType[] = [
++  { key: 'regular-donor', title: 'নিয়মিত দাতা', text: 'প্রতি মাসে বা নির্দিষ্ট সময় পরপর নিজের সাধ্যমতো দান করতে চান।', icon: 'heart', tone: 'bg-blue text-white' },
++  { key: 'donor-member', title: 'দাতা সদস্য', text: 'সংগঠনের সদস্য হয়ে দীর্ঘমেয়াদে পাশে থাকতে চান।', icon: 'gift', tone: 'bg-sky text-navy' },
++  { key: 'volunteer', title: 'স্বেচ্ছাসেবী', text: 'সময় ও শ্রম দিয়ে মাঠের কাজে অংশ নিতে চান।', icon: 'users', tone: 'bg-orange text-navy' },
++  { key: 'promoter', title: 'প্রচার সহযোগী', text: 'লেখা, ছবি, ডিজাইন বা শেয়ারের মাধ্যমে কাজের কথা ছড়িয়ে দিতে চান।', icon: 'megaphone', tone: 'bg-pink text-white' },
++]
+diff --git a/app/data/partners.ts b/app/data/partners.ts
+new file mode 100644
+index 0000000..8cbd0e5
+--- /dev/null
++++ b/app/data/partners.ts
+@@ -0,0 +1,9 @@
++// "আমাদের উদ্যোগ ও সহযোগী": লোগো public/img/partners/-এ রেখে এখানে যোগ করুন।
++// তালিকা ফাঁকা থাকলে হোমে অংশটি দেখায় না।
++export interface Partner {
++  name: string
++  logo: string
++  url?: string
++}
++
++export const partners: Partner[] = []
+diff --git a/app/data/site.ts b/app/data/site.ts
+index 58e4013..0fb8114 100644
+--- a/app/data/site.ts
++++ b/app/data/site.ts
+@@ -36,11 +36,53 @@ export const site = {
+   },
+ } as const
+ 
++/** ডেস্কটপ header-এর মেনু (জায়গা কম, তাই শুধু প্রধানগুলো) */
+ export const navItems: NavItem[] = [
+-  { label: 'হোম', to: '/' },
+   { label: 'আমাদের সম্পর্কে', to: '/about' },
+-  { label: 'প্রকল্প', to: '/projects' },
++  { label: 'কার্যক্রম', to: '/projects' },
++  { label: 'তহবিল', to: '/funds' },
+   { label: 'গ্যালারি', to: '/gallery' },
++  { label: 'ব্লগ', to: '/blog' },
++  { label: 'যোগাযোগ', to: '/contact' },
++]
++
++/** পাশের মেনু (drawer): সব পেজ */
++export const menuItems: NavItem[] = [
++  { label: 'হোম', to: '/' },
++  ...navItems.slice(0, 3),
++  { label: 'যুক্ত হোন', to: '/join' },
++  ...navItems.slice(3, 5),
+   { label: 'টিম', to: '/team' },
+   { label: 'যোগাযোগ', to: '/contact' },
+ ]
++
++export const footerColumns: { title: string; items: NavItem[] }[] = [
++  {
++    title: 'মেনু',
++    items: [
++      { label: 'আমাদের সম্পর্কে', to: '/about' },
++      { label: 'কার্যক্রমসমূহ', to: '/projects' },
++      { label: 'তহবিলসমূহ', to: '/funds' },
++      { label: 'ব্লগ', to: '/blog' },
++      { label: 'গ্যালারি', to: '/gallery' },
++    ],
++  },
++  {
++    title: 'যুক্ত হোন',
++    items: [
++      { label: 'নিয়মিত দাতা', to: '/join?type=regular-donor' },
++      { label: 'দাতা সদস্য', to: '/join?type=donor-member' },
++      { label: 'স্বেচ্ছাসেবী', to: '/join?type=volunteer' },
++      { label: 'প্রচার সহযোগী', to: '/join?type=promoter' },
++    ],
++  },
++  {
++    title: 'অন্যান্য',
++    items: [
++      { label: 'যোগাযোগ', to: '/contact' },
++      { label: 'আমাদের টিম', to: '/team' },
++      { label: 'ব্যবহারের শর্ত', to: '/terms' },
++      { label: 'গোপনীয়তা নীতি', to: '/privacy' },
++    ],
++  },
++]
+diff --git a/app/data/slides.ts b/app/data/slides.ts
+index 99b9887..0fe2c96 100644
+--- a/app/data/slides.ts
++++ b/app/data/slides.ts
+@@ -9,13 +9,23 @@ export interface Slide {
+   category: ProjectCategory
+   title: string
+   text: string
+-  /** "বিস্তারিত দেখুন" বাটনের লিংক */
++  /** প্রথম বাটনের লিংক */
+   href: string
++  /** প্রথম বাটনের লেখা (না দিলে "আরও জানুন") */
++  cta?: string
+   image?: string
+   imageAlt: string
+ }
+ 
+ export const slides: Slide[] = [
++  {
++    id: 'intro',
++    category: 'education',
++    title: 'ঐক্য, মানবতার পাশে',
++    text: 'একটি অলাভজনক স্বেচ্ছাসেবী সংগঠন। ২০১৫ সাল থেকে আমরা শিক্ষা, খাদ্য, বস্ত্র, দুর্যোগ সহায়তা ও স্বাবলম্বনের কাজে সুবিধাবঞ্চিত মানুষের পাশে আছি।',
++    href: '/about',
++    imageAlt: 'ঐক্যের স্বেচ্ছাসেবীদের ছবি',
++  },
+   {
+     id: 'eid',
+     category: 'food',
+diff --git a/app/data/videos.ts b/app/data/videos.ts
+new file mode 100644
+index 0000000..ce6fab9
+--- /dev/null
++++ b/app/data/videos.ts
+@@ -0,0 +1,7 @@
++// হোমের ভিডিও অংশ। youtubeId খালি থাকলে অংশটি প্রকাশিত সাইটে দেখায় না।
++// YouTube লিংক https://www.youtube.com/watch?v=abcDEF12345 হলে youtubeId = 'abcDEF12345'
++// TODO: আপনাদের কাজের ভিডিওর ID বসান।
++export const video = {
++  youtubeId: '' as string,
++  title: 'আমাদের কাজ ভিডিওতে',
++}
+diff --git a/app/error.vue b/app/error.vue
+index 00fb3d2..4d579ec 100644
+--- a/app/error.vue
++++ b/app/error.vue
+@@ -20,7 +20,7 @@ const goHome = () => clearError({ redirect: '/' })
+         </p>
+         <div class="mt-8 flex flex-wrap justify-center gap-3">
+           <button type="button" class="btn btn-primary" @click="goHome"><AppIcon name="home" :size="18" /> হোমে ফিরে যান</button>
+-          <NuxtLink to="/projects" class="btn btn-outline" @click="clearError()">আমাদের প্রকল্প দেখুন</NuxtLink>
++          <NuxtLink to="/projects" class="btn btn-outline" @click="clearError()">আমাদের কার্যক্রম দেখুন</NuxtLink>
+         </div>
+       </div>
+     </section>
+diff --git a/app/pages/about.vue b/app/pages/about.vue
+index c1d8ce8..f268b7d 100644
+--- a/app/pages/about.vue
++++ b/app/pages/about.vue
+@@ -1,4 +1,5 @@
+ <script setup lang="ts">
++import { milestones } from '~/data/milestones'
+ import { site } from '~/data/site'
+ import type { ProjectItem } from '~/types/project'
+ 
+@@ -7,6 +8,8 @@ usePageSeo({
+   description: `ঐক্যের গল্প, মিশন ও মূল্যবোধ। ${site.foundedYear} সাল থেকে আমরা সারা বাংলাদেশে মানুষের পাশে আছি।`,
+ })
+ 
++const hasMilestones = milestones.some((m) => isFilled(m.year) && isFilled(m.title))
++
+ const { data } = await useAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
+ const projects = computed(() => (data.value ?? []) as ProjectItem[])
+ 
+@@ -30,7 +33,7 @@ const values = [
+     <section class="section">
+       <div class="container-page grid items-start gap-10 lg:grid-cols-2">
+         <Reveal>
+-          <SectionHeading eyebrow="আমাদের গল্প" title="যেভাবে শুরু" align="left" accent="blue" />
++          <SectionHeading title="যেভাবে শুরু" align="left" />
+           <div class="mt-6 space-y-4 text-lg">
+             <p>
+               ২০১৫ সালে স্বেচ্ছাসেবী উদ্যোগ হিসেবে ঐক্যের যাত্রা শুরু। তারপর থেকে আমরা সারা বাংলাদেশে
+@@ -63,7 +66,7 @@ const values = [
+ 
+     <section class="section">
+       <div class="container-page">
+-        <SectionHeading eyebrow="যা আমরা মানি" title="আমাদের মূল্যবোধ" accent="green" />
++        <SectionHeading title="আমাদের মূল্যবোধ" />
+         <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+           <Reveal v-for="(v, i) in values" :key="v.title" :delay="i * 80">
+             <div class="tile h-full p-7 shadow-card" :class="v.tone">
+@@ -78,16 +81,16 @@ const values = [
+     </section>
+ 
+     <!-- যাত্রাপথ: মাইলফলক + বছর ধরে কাজ -->
+-    <section class="section section-alt" aria-labelledby="milestone-title">
++    <section v-if="hasMilestones" class="section section-alt" aria-labelledby="milestone-title">
+       <div class="container-page">
+-        <SectionHeading id="milestone-title" eyebrow="যাত্রাপথ" title="আমাদের মাইলফলক" accent="sky" />
++        <SectionHeading id="milestone-title" title="আমাদের মাইলফলক" />
+       </div>
+       <div class="container-page mt-10 px-0 sm:px-6"><MilestoneSlider /></div>
+     </section>
+ 
+     <YearlyWork :projects="projects" />
+ 
+-    <section class="section" :class="'section-alt'">
++    <section class="section section-alt">
+       <div class="container-page">
+         <Reveal>
+           <div class="card mx-auto max-w-3xl p-8 text-center md:p-10">
+diff --git a/app/pages/blog/[slug].vue b/app/pages/blog/[slug].vue
+new file mode 100644
+index 0000000..0fb4464
+--- /dev/null
++++ b/app/pages/blog/[slug].vue
+@@ -0,0 +1,43 @@
++<script setup lang="ts">
++import type { PostItem } from '~/types/post'
++
++const route = useRoute()
++const slug = String(route.params.slug)
++
++const { data: post } = await useAsyncData(`post-${slug}`, () => queryCollection('posts').path(`/blog/${slug}`).first())
++if (!post.value) {
++  throw createError({ statusCode: 404, statusMessage: 'লেখাটি পাওয়া যায়নি', fatal: true })
++}
++
++const { data: all } = await useAsyncData('posts-all', () => queryCollection('posts').order('publishedAt', 'DESC').all())
++const others = computed(() => ((all.value ?? []) as PostItem[]).filter((p) => p.path !== post.value!.path).slice(0, 3))
++
++usePageSeo({ title: post.value.title, description: post.value.summary, image: post.value.cover, path: post.value.path })
++</script>
++
++<template>
++  <div v-if="post">
++    <article class="container-page py-8">
++      <div class="mx-auto max-w-3xl">
++        <Breadcrumb :items="[{ label: 'হোম', to: '/' }, { label: 'ব্লগ', to: '/blog' }, { label: post.title }]" />
++        <h1 class="balance mt-6 !text-3xl md:!text-4xl">{{ post.title }}</h1>
++        <p class="mt-2 text-navy/70"><time :datetime="post.publishedAt">{{ bnDate(post.publishedAt) }}</time></p>
++        <CoverImage v-if="post.cover" :src="post.cover" :alt="`${post.title} লেখার ছবি`" ratio="16 / 9" eager sizes="sm:100vw md:768px" class="mt-6 rounded-2xl" />
++        <p class="mt-6 text-xl text-navy/90">{{ post.summary }}</p>
++        <ContentRenderer :value="post" class="prose-oikko mt-6" />
++        <div class="mt-10 border-t border-blue/10 pt-6">
++          <p class="mb-3 font-semibold">শেয়ার করুন</p>
++          <ShareButtons :title="post.title" :path="post.path" />
++        </div>
++      </div>
++    </article>
++    <section v-if="others.length" class="section section-alt">
++      <div class="container-page">
++        <SectionHeading title="আরও পড়ুন" />
++        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          <PostCard v-for="p in others" :key="p.path" :post="p" />
++        </div>
++      </div>
++    </section>
++  </div>
++</template>
+diff --git a/app/pages/blog/index.vue b/app/pages/blog/index.vue
+new file mode 100644
+index 0000000..d42586d
+--- /dev/null
++++ b/app/pages/blog/index.vue
+@@ -0,0 +1,23 @@
++<script setup lang="ts">
++import type { PostItem } from '~/types/post'
++
++usePageSeo({ title: 'ব্লগ', description: 'দান, স্বেচ্ছাসেবা ও ঐক্যের কাজ নিয়ে লেখা।' })
++
++const { data } = await useAsyncData('posts-all', () => queryCollection('posts').order('publishedAt', 'DESC').all())
++const posts = computed(() => (data.value ?? []) as PostItem[])
++</script>
++
++<template>
++  <div>
++    <PageHero title="ব্লগ" subtitle="দান, স্বেচ্ছাসেবা ও আমাদের কাজ নিয়ে লেখা।" :crumbs="[{ label: 'হোম', to: '/' }, { label: 'ব্লগ' }]" />
++    <section class="section">
++      <div class="container-page">
++        <div v-if="posts.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          <PostCard v-for="p in posts" :key="p.path" :post="p" />
++        </div>
++        <p v-else class="card p-8 text-center text-navy/75">প্রথম লেখা শীঘ্রই আসছে।</p>
++      </div>
++    </section>
++    <NewsletterBand />
++  </div>
++</template>
+diff --git a/app/pages/contact.vue b/app/pages/contact.vue
+index a8c08fd..9195c34 100644
+--- a/app/pages/contact.vue
++++ b/app/pages/contact.vue
+@@ -51,7 +51,7 @@ usePageSeo({
+     <!-- মানচিত্র -->
+     <section class="section section-alt">
+       <div class="container-page">
+-        <SectionHeading title="আমাদের অবস্থান" subtitle="তেঁতুলিয়া, পঞ্চগড়" accent="sky" />
++        <SectionHeading title="আমাদের অবস্থান" subtitle="তেঁতুলিয়া, পঞ্চগড়" />
+         <!-- অবস্থান: Google Maps embed (API key লাগে না)। স্থান বদলাতে data/site.ts-এর mapsEmbed বদলান। -->
+         <!-- মানচিত্র লোড হওয়া পর্যন্ত skeleton দেখায় -->
+         <div class="card skeleton mt-10 overflow-hidden">
+diff --git a/app/pages/donate.vue b/app/pages/donate.vue
+index a1de5cb..31c3ada 100644
+--- a/app/pages/donate.vue
++++ b/app/pages/donate.vue
+@@ -1,18 +1,12 @@
+ <script setup lang="ts">
+ import { site } from '~/data/site'
+-import { bankTransfer, confirmationSteps, impactTiers, isPlaceholder, mobileBanking, transparencyText, warningText } from '~/data/donation'
++import { bankTransfer, confirmationSteps, impactTiers, mobileBanking, transparencyText, warningText } from '~/data/donation'
+ 
+ // "কত টাকায় কী হয়": আসল অঙ্ক বসানোর আগে শুধু ডেভেলপমেন্টে দেখায়, প্রকাশিত সাইটে [ ] চিহ্নসহ লেখা যেন না যায়।
+-const tiersReady = !impactTiers.some((t) => isPlaceholder(t.amount) || isPlaceholder(t.title) || isPlaceholder(t.description))
++const tiersReady = impactTiers.every((t) => isFilled(t.amount) && isFilled(t.title) && isFilled(t.description))
+ const showTiers = tiersReady || import.meta.dev
+ const tierTones = ['bg-orange text-navy', 'bg-sky text-navy', 'bg-green-700 text-white', 'bg-blue text-white']
+ 
+-const flow = [
+-  { icon: 'heart' as const, title: 'আপনি দান করেন', text: 'নিচের যেকোনো মাধ্যমে, ছোট বা বড় যেকোনো অঙ্কে।' },
+-  { icon: 'users' as const, title: 'আমরা কাজে লাগাই', text: 'স্বেচ্ছাসেবীরা সরাসরি প্রয়োজনের জায়গায় পৌঁছে দেন।' },
+-  { icon: 'check' as const, title: 'আপনাকে জানাই', text: 'কোন দান কোন কাজে লেগেছে, তা আমরা জানাতে চাই।' },
+-]
+-
+ usePageSeo({
+   title: 'দান করুন',
+   description: 'ঐক্যের কাজে পাশে থাকুন। বিকাশ, নগদ, রকেট বা ব্যাংক ট্রান্সফারে সহজেই দান পাঠান।',
+@@ -27,26 +21,18 @@ usePageSeo({
+       :crumbs="[{ label: 'হোম', to: '/' }, { label: 'দান করুন' }]"
+     />
+ 
+-    <!-- দানের পথ: তিন ধাপের বিশ্বাস-রেখা -->
+-    <section class="section !pb-0" aria-label="আপনার দান যেভাবে কাজ করে">
++    <!-- দান ও নিশ্চিতকরণ -->
++    <section class="section">
+       <div class="container-page">
+-        <ol class="grid gap-4 md:grid-cols-3">
+-          <li v-for="(f, i) in flow" :key="f.title">
+-            <Reveal :delay="i * 90" class="h-full">
+-              <div class="card relative h-full p-6 pl-20">
+-                <span class="absolute left-6 top-6 flex h-11 w-11 items-center justify-center rounded-full bg-blue text-white"><AppIcon :name="f.icon" :size="22" /></span>
+-                <h3 class="!text-xl">{{ f.title }}</h3>
+-                <p class="mt-1 text-navy/80">{{ f.text }}</p>
+-              </div>
+-            </Reveal>
+-          </li>
+-        </ol>
+-        <span class="stitch mx-auto mt-10 w-40" aria-hidden="true" />
++        <p class="mx-auto mb-6 max-w-2xl text-center text-navy/80">
++          এই সাইটে অনলাইন পেমেন্ট নেই। নিজের মোবাইল ব্যাংকিং অ্যাপ বা ব্যাংক থেকে টাকা পাঠান, তারপর আমাদের জানান।
++        </p>
++        <DonationConfirm />
+       </div>
+     </section>
+ 
+     <!-- ভূমিকা -->
+-    <section class="section">
++    <section class="section !pt-0">
+       <div class="container-page">
+         <div class="mx-auto max-w-2xl text-center">
+           <h2>আপনার দান কোথায় যায়</h2>
+@@ -76,7 +62,7 @@ usePageSeo({
+     <!-- মোবাইল ব্যাংকিং -->
+     <section class="section section-alt">
+       <div class="container-page">
+-        <SectionHeading eyebrow="দানের মাধ্যম" title="মোবাইল ব্যাংকিং" accent="green" />
++        <SectionHeading title="মোবাইল ব্যাংকিং" />
+         <div class="mt-10 grid gap-6 md:grid-cols-3">
+           <DonationCard
+             v-for="m in mobileBanking"
+@@ -86,22 +72,15 @@ usePageSeo({
+             :rows="[
+               { label: 'নম্বর', value: m.number, copyValue: m.copyValue },
+               { label: 'অ্যাকাউন্টের ধরন', value: m.accountType },
+-            ]"
++            ].filter((r) => isFilled(r.value))"
+           />
+         </div>
+ 
+-        <h2 class="mt-16 text-center !text-2xl">ব্যাংক ট্রান্সফার</h2>
++        <h2 id="bank" class="mt-16 text-center !text-2xl">ব্যাংক ট্রান্সফার</h2>
+         <div class="mx-auto mt-8 max-w-2xl">
+-          <DonationCard title="ব্যাংকের তথ্য" tone="blue" :rows="bankTransfer" />
++          <DonationCard title="ব্যাংকের তথ্য" tone="blue" :rows="bankTransfer.filter((r) => isFilled(r.value))" />
+         </div>
+ 
+-        <p
+-          v-if="mobileBanking.some((m) => isPlaceholder(m.accountType))"
+-          class="mx-auto mt-6 max-w-2xl rounded-2xl bg-pink/10 p-4 text-center text-pink"
+-        >
+-          <!-- TODO: অ্যাকাউন্টের ধরন (Personal/Merchant/Agent) ও রাউটিং নম্বর বসানো হলে এই সতর্কতা আপনাআপনি সরে যাবে (শুধু অ্যাকাউন্টের ধরনের জন্য) -->
+-          [কিছু তথ্য এখনো বসানো হয়নি, প্রকাশের আগে data/donation.ts ফাইল দেখুন।]
+-        </p>
+       </div>
+     </section>
+ 
+diff --git a/app/pages/funds.vue b/app/pages/funds.vue
+new file mode 100644
+index 0000000..6cbc309
+--- /dev/null
++++ b/app/pages/funds.vue
+@@ -0,0 +1,20 @@
++<script setup lang="ts">
++import { funds } from '~/data/funds'
++
++usePageSeo({
++  title: 'তহবিলসমূহ',
++  description: 'ঐক্যের অনুদান তহবিল: শিক্ষা, খাদ্য, শীতবস্ত্র, দুর্যোগ সহায়তা, স্বাবলম্বী ও সাধারণ তহবিল।',
++})
++</script>
++
++<template>
++  <div>
++    <PageHero title="অনুদান তহবিলসমূহ" subtitle="যে কাজে পাশে থাকতে চান, সেই তহবিল বেছে নিন।" :crumbs="[{ label: 'হোম', to: '/' }, { label: 'তহবিল' }]" />
++    <section class="section">
++      <ul class="container-page grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++        <li v-for="f in funds" :key="f.slug"><FundCard :fund="f" /></li>
++      </ul>
++    </section>
++    <NewsletterBand />
++  </div>
++</template>
+diff --git a/app/pages/index.vue b/app/pages/index.vue
+index 8819657..b5a9063 100644
+--- a/app/pages/index.vue
++++ b/app/pages/index.vue
+@@ -1,5 +1,7 @@
+ <script setup lang="ts">
++import { funds, type Fund } from '~/data/funds'
+ import { site } from '~/data/site'
++import type { PostItem } from '~/types/post'
+ import type { ProjectItem } from '~/types/project'
+ 
+ usePageSeo({
+@@ -8,144 +10,91 @@ usePageSeo({
+   noSuffix: true,
+ })
+ 
+-// lazy: পেজ বদলের সময় আগে পেজ খুলে carousel-এর জায়গায় skeleton দেখায় (prerender-এ ডাটা আগেই থাকে)
++// lazy: পেজ বদলের সময় আগে পেজ খুলে skeleton দেখায় (prerender-এ ডাটা আগেই থাকে)
+ const { data, status } = await useLazyAsyncData('home-projects', () => queryCollection('projects').order('order', 'ASC').all())
+ const loading = computed(() => status.value === 'pending' && !data.value)
+ const all = computed(() => (data.value ?? []) as ProjectItem[])
+-// featured: true চিহ্নিত প্রকল্পগুলো; কোনোটিই না থাকলে প্রথম ৬টি
+-const featured = computed(() => {
+-  const f = all.value.filter((p) => p.featured)
+-  return f.length ? f : all.value.slice(0, 6)
++// চলমান কার্যক্রমের মধ্যে featured: true চিহ্নিতগুলো; একটিও না থাকলে সব চলমান
++const ongoing = computed(() => {
++  const running = all.value.filter((p) => p.status === 'ongoing')
++  const featured = running.filter((p) => p.featured)
++  return featured.length ? featured : running
+ })
+ 
+-const selfRelianceSlug = '/projects/self-reliance-project'
+-const selfReliancePoints = [
+-  'শুধু সহায়তা নয়, নিজের পায়ে দাঁড়ানোর সুযোগ',
+-  'পরিবারের সক্ষমতা বুঝে উপযুক্ত উদ্যোগ',
+-  'লক্ষ্য একটাই: কারও কাছে হাত পাততে না হওয়া',
+-]
++const { data: postData } = await useLazyAsyncData('home-posts', () => queryCollection('posts').order('publishedAt', 'DESC').limit(3).all())
++const posts = computed(() => (postData.value ?? []) as PostItem[])
++
++const projectKey = (p: ProjectItem) => p.path
++const fundKey = (f: Fund) => f.slug
+ </script>
+ 
+ <template>
+   <div>
+     <HeroSlider />
+-
+-    <!-- আমরা যা নিয়ে কাজ করি: ৪টি কার্ড এক সারিতে -->
++    <QuickDonate />
+     <PillarCards />
+ 
+-    <!-- প্রভাব -->
+-    <section class="relative isolate overflow-hidden bg-blue-900 py-16 text-white md:py-24" aria-labelledby="impact-title">
+-      <span class="stitch-frame" aria-hidden="true" />
+-      <div class="container-page relative">
+-        <div class="mx-auto max-w-2xl text-center">
+-          <h2 id="impact-title" class="balance !text-white">সংখ্যায় ঐক্য</h2>
+-          <span class="stitch mx-auto mt-5 w-28" aria-hidden="true" />
+-        </div>
+-        <div class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+-          <Reveal><StatCounter dark :value="site.stats.people" suffix="+" label="মানুষকে সাহায্য" /></Reveal>
+-          <Reveal :delay="80"><StatCounter dark :value="site.stats.members" suffix="+" label="সক্রিয় স্বেচ্ছাসেবী" /></Reveal>
+-          <Reveal :delay="160"><StatCounter dark :value="site.foundedYear" plain label="সাল থেকে যাত্রা" /></Reveal>
+-          <Reveal :delay="240"><StatCounter dark text="সারা দেশে" label="আমাদের কাজের পরিধি" /></Reveal>
+-        </div>
++    <!-- সংখ্যা -->
++    <section class="bg-blue-900 py-10 text-white" aria-label="সংখ্যায় ঐক্য">
++      <div class="container-page grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
++        <StatCounter dark :value="site.stats.people" suffix="+" label="মানুষকে সাহায্য" />
++        <StatCounter dark :value="site.stats.members" suffix="+" label="সক্রিয় স্বেচ্ছাসেবী" />
++        <StatCounter dark :value="site.foundedYear" plain label="সাল থেকে যাত্রা" />
++        <StatCounter dark text="সারা দেশে" label="আমাদের কাজের পরিধি" />
+       </div>
+     </section>
+ 
+-    <!-- আমাদের কাজ: featured carousel -->
+-    <section class="section overflow-hidden" aria-labelledby="work-title">
++    <!-- চলমান কার্যক্রম -->
++    <section class="section" aria-labelledby="work-title">
+       <div class="container-page">
+-        <SectionHeading
+-          id="work-title"
+-          eyebrow="আমাদের কাজ"
+-          title="যেভাবে আমরা পাশে দাঁড়াই"
+-          subtitle="খাদ্য, শিক্ষা, বস্ত্র, দুর্যোগে সহায়তা, পরিবেশ ও স্বাবলম্বন, ছয়টি ক্ষেত্রে আমাদের নিয়মিত কাজ।"
+-          accent="blue"
+-        />
+-      </div>
+-      <div class="container-page mt-8 px-0 sm:px-6">
+-        <div v-if="loading" class="flex gap-6 overflow-hidden px-4 py-6 sm:px-6" aria-busy="true" aria-label="প্রকল্প লোড হচ্ছে">
+-          <div v-for="n in 3" :key="n" class="w-[83%] shrink-0 sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"><ProjectCardSkeleton /></div>
++        <SectionHeading id="work-title" title="চলমান কার্যক্রমসমূহ" />
++        <div class="mt-6">
++          <div v-if="loading" class="grid gap-5 py-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="কার্যক্রম লোড হচ্ছে">
++            <ProjectCardSkeleton v-for="n in 3" :key="n" />
++          </div>
++          <CardCarousel v-else v-slot="{ item }" :items="ongoing" :item-key="projectKey" label="চলমান কার্যক্রম" class="-mx-4 sm:-mx-6">
++            <ProjectCard :project="item" />
++          </CardCarousel>
++        </div>
++        <div class="mt-6 text-center">
++          <NuxtLink to="/projects" class="btn btn-primary">সব কার্যক্রম দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+         </div>
+-        <FeaturedCarousel v-else :projects="featured" />
+-      </div>
+-      <div class="mt-8 text-center">
+-        <NuxtLink to="/projects" class="btn btn-outline">সব প্রকল্প দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+       </div>
+     </section>
+ 
+-    <!-- স্বাবলম্বী প্রকল্প -->
+-    <section class="section section-alt" aria-labelledby="self-title">
++    <!-- তহবিল -->
++    <section class="section bg-kantha" aria-labelledby="funds-title">
+       <div class="container-page">
+-        <Reveal>
+-          <div class="bg-selfreliance grid items-center gap-8 overflow-hidden rounded-3xl p-8 text-white md:grid-cols-2 md:p-14">
+-            <div>
+-              <p class="mb-2 font-semibold text-white/90">আমাদের বিশেষত্ব</p>
+-              <h2 id="self-title" class="!text-white">স্বাবলম্বী প্রকল্প</h2>
+-              <p class="mt-4 text-lg text-white/95">
+-                একদিনের সাহায্য কষ্ট কমায়, কিন্তু জীবন বদলায় নিজের আয়ের পথ। আমরা চাই মানুষ যেন নিজের পায়ে দাঁড়াতে পারেন।
+-              </p>
+-              <NuxtLink :to="selfRelianceSlug" class="btn mt-7 bg-white text-blue hover:bg-surface">
+-                বিস্তারিত জানুন <AppIcon name="arrow-right" :size="18" />
+-              </NuxtLink>
+-            </div>
+-            <ul class="space-y-4">
+-              <li v-for="point in selfReliancePoints" :key="point" class="flex gap-3 rounded-2xl bg-white/15 p-4 backdrop-blur-sm">
+-                <AppIcon name="check" class="mt-1 shrink-0" />
+-                <span class="text-lg">{{ point }}</span>
+-              </li>
+-            </ul>
+-          </div>
+-        </Reveal>
++        <SectionHeading id="funds-title" title="অনুদান তহবিলসমূহ" subtitle="যে কাজে পাশে থাকতে চান, সেই তহবিল বেছে নিন।" />
++        <CardCarousel v-slot="{ item }" :items="funds" :item-key="fundKey" label="অনুদান তহবিল" class="-mx-4 mt-6 sm:-mx-6">
++          <FundCard :fund="item" />
++        </CardCarousel>
++        <div class="mt-6 text-center">
++          <NuxtLink to="/funds" class="btn btn-primary">সব তহবিল দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
++        </div>
+       </div>
+     </section>
+ 
+-    <!-- প্রতিষ্ঠাতার বার্তা -->
++    <VideoSection />
++    <JoinTiles />
++    <!-- প্রতিষ্ঠাতার বার্তা: data/founder.ts-এ লেখা বসালে দেখায় -->
+     <FounderBand />
++    <PhotoGrid />
+ 
+-    <!-- কাজের মুহূর্ত -->
+-    <section class="section section-alt overflow-hidden" aria-labelledby="moments-title">
+-      <div class="container-page">
+-        <SectionHeading id="moments-title" eyebrow="গ্যালারি" title="কাজের মুহূর্ত" accent="sky" />
+-      </div>
+-      <div class="mt-10"><MomentsMarquee /></div>
+-      <div class="mt-8 text-center">
+-        <NuxtLink to="/gallery" class="btn btn-outline">পুরো গ্যালারি দেখুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+-      </div>
+-    </section>
+-
+-    <!-- কীভাবে পাশে দাঁড়াবেন -->
+-    <section class="section" aria-labelledby="help-title">
++    <!-- ব্লগ -->
++    <section v-if="posts.length" class="section bg-kantha" aria-labelledby="blog-title">
+       <div class="container-page">
+-        <SectionHeading id="help-title" eyebrow="আপনিও পারেন" title="কীভাবে পাশে দাঁড়াবেন" accent="green" />
+-        <div class="mt-12 grid gap-6 md:grid-cols-3">
+-          <Reveal>
+-            <div class="tile flex h-full flex-col bg-orange p-7 text-navy shadow-card md:-mt-4 md:pb-11 md:pt-11">
+-              <span class="stitch-frame" style="border-color: rgba(11,42,64,.35)" aria-hidden="true" />
+-              <span class="relative mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white"><AppIcon name="heart" :size="24" /></span>
+-              <h3 class="relative">দান করুন</h3>
+-              <p class="relative mt-2 flex-1">যেকোনো অঙ্কের দান কারও না কারও কাজে লাগে। মোবাইল ব্যাংকিং বা ব্যাংক থেকে সহজেই পাঠানো যায়।</p>
+-              <NuxtLink to="/donate" class="btn relative mt-5 self-start bg-navy text-white hover:bg-blue-900">দান করুন</NuxtLink>
+-            </div>
+-          </Reveal>
+-          <Reveal :delay="100">
+-            <div class="card flex h-full flex-col p-7">
+-              <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue text-white"><AppIcon name="users" :size="24" /></span>
+-              <h3>স্বেচ্ছাসেবী হোন</h3>
+-              <p class="mt-2 flex-1 text-navy/80">সময় ও শ্রম দিয়ে আমাদের সাথে মাঠে কাজ করুন। যেকোনো বয়স ও পেশার মানুষ যুক্ত হতে পারেন।</p>
+-              <NuxtLink to="/contact" class="btn btn-outline mt-5 self-start">যোগাযোগ করুন</NuxtLink>
+-            </div>
+-          </Reveal>
+-          <Reveal :delay="200">
+-            <div class="card flex h-full flex-col p-7">
+-              <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-700 text-white"><AppIcon name="message" :size="24" /></span>
+-              <h3>ছড়িয়ে দিন</h3>
+-              <p class="mt-2 flex-1 text-navy/80">আমাদের কাজের কথা বন্ধু ও পরিবারকে জানান। আপনার একটি শেয়ার নতুন একজন সহযাত্রী আনতে পারে।</p>
+-              <ShareButtons class="mt-5" :title="`${site.name} — ${site.tagline}`" path="/" />
+-            </div>
+-          </Reveal>
++        <SectionHeading id="blog-title" title="ব্লগ" />
++        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          <PostCard v-for="p in posts" :key="p.path" :post="p" />
++        </div>
++        <div class="mt-8 text-center">
++          <NuxtLink to="/blog" class="btn btn-primary">সব লেখা পড়ুন <AppIcon name="arrow-right" :size="18" /></NuxtLink>
+         </div>
+       </div>
+     </section>
+ 
+-    <CtaBand />
++    <PartnerStrip />
++    <div class="pt-14"><NewsletterBand /></div>
+   </div>
+ </template>
+diff --git a/app/pages/join.vue b/app/pages/join.vue
+new file mode 100644
+index 0000000..6da9efb
+--- /dev/null
++++ b/app/pages/join.vue
+@@ -0,0 +1,15 @@
++<script setup lang="ts">
++usePageSeo({
++  title: 'যুক্ত হোন',
++  description: 'নিয়মিত দাতা, দাতা সদস্য, স্বেচ্ছাসেবী বা প্রচার সহযোগী হিসেবে ঐক্যের সাথে যুক্ত হোন।',
++})
++</script>
++
++<template>
++  <div>
++    <PageHero title="আমাদের সাথে যুক্ত হোন" subtitle="আপনার জন্য উপযুক্ত ধরনটি বেছে নিয়ে তথ্য পাঠান।" :crumbs="[{ label: 'হোম', to: '/' }, { label: 'যুক্ত হোন' }]" />
++    <section class="section">
++      <div class="container-page"><JoinForm /></div>
++    </section>
++  </div>
++</template>
+diff --git a/app/pages/privacy.vue b/app/pages/privacy.vue
+new file mode 100644
+index 0000000..f7cc5b1
+--- /dev/null
++++ b/app/pages/privacy.vue
+@@ -0,0 +1,34 @@
++<script setup lang="ts">
++import { site } from '~/data/site'
++
++// TODO: খসড়া। সাইট এখন যেভাবে কাজ করে তার ভিত্তিতে লেখা; প্রকাশের আগে সংগঠন যাচাই করবে।
++// নতুন কোনো সেবা (analytics, payment gateway ইত্যাদি) যোগ করলে এখানেও লিখুন।
++usePageSeo({ title: 'গোপনীয়তা নীতি', description: 'ঐক্যের ওয়েবসাইটে আপনার তথ্য কীভাবে ব্যবহার হয়।' })
++</script>
++
++<template>
++  <div>
++    <PageHero title="গোপনীয়তা নীতি" :crumbs="[{ label: 'হোম', to: '/' }, { label: 'গোপনীয়তা নীতি' }]" />
++    <section class="section">
++      <div class="container-page">
++        <div class="prose-oikko mx-auto max-w-3xl">
++          <h2>আমরা কোন তথ্য পাই</h2>
++          <p>আপনি যোগাযোগ, যুক্ত হওয়া, দান নিশ্চিতকরণ বা ইমেইলে খবর পাওয়ার ফর্মে যা লিখে পাঠান, শুধু সেটুকুই আমরা পাই।</p>
++          <h2>কী কাজে লাগে</h2>
++          <p>আপনাকে উত্তর দেওয়া, দান মিলিয়ে দেখা, এবং আপনি চাইলে কাজের খবর জানানো।</p>
++          <h2>বাইরের সেবা</h2>
++          <ul>
++            <li>ফর্মের তথ্য পৌঁছাতে Formspree অথবা আপনার নিজের ইমেইল অ্যাপ ব্যবহার হয়।</li>
++            <li>যোগাযোগ পেজের মানচিত্র Google Maps থেকে আসে।</li>
++            <li>ভিডিও থাকলে, তার ছবি ও ভিডিও YouTube থেকে লোড হয়।</li>
++            <li>সাইটটি যে সার্ভারে রাখা, তারা সাধারণ প্রযুক্তিগত লগ রাখতে পারে।</li>
++          </ul>
++          <h2>দানের তথ্য</h2>
++          <p>এই ওয়েবসাইটে কোনো অনলাইন পেমেন্ট নেওয়া হয় না। আমরা কখনো আপনার PIN, OTP বা পাসওয়ার্ড চাই না।</p>
++          <h2>তথ্য মুছতে চাইলে</h2>
++          <p><a :href="`mailto:${site.email}`">{{ site.email }}</a> ঠিকানায় লিখুন।</p>
++        </div>
++      </div>
++    </section>
++  </div>
++</template>
+diff --git a/app/pages/projects/[slug].vue b/app/pages/projects/[slug].vue
+index bf5bb6e..d595dc5 100644
+--- a/app/pages/projects/[slug].vue
++++ b/app/pages/projects/[slug].vue
+@@ -10,7 +10,7 @@ const { data: page } = await useAsyncData(`project-${slug}`, () =>
+ )
+ // slug না মিললে ৪০৪
+ if (!page.value) {
+-  throw createError({ statusCode: 404, statusMessage: 'প্রকল্পটি পাওয়া যায়নি', fatal: true })
++  throw createError({ statusCode: 404, statusMessage: 'কার্যক্রমটি পাওয়া যায়নি', fatal: true })
+ }
+ 
+ const { data: all } = await useAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
+@@ -18,7 +18,7 @@ const projects = computed(() => (all.value ?? []) as ProjectItem[])
+ 
+ const meta = computed(() => categories[page.value!.category])
+ 
+-// প্রতিটি প্রকল্পের নিজস্ব title, description ও og:image (cover)
++// প্রতিটি কার্যক্রমের নিজস্ব title, description ও og:image (cover)
+ usePageSeo({
+   title: page.value.title,
+   description: page.value.summary,
+@@ -31,17 +31,20 @@ const infoCards = computed(() => [
+   { icon: 'pin' as const, label: 'স্থান', value: page.value!.location },
+   { icon: 'users' as const, label: 'উপকারভোগী', value: page.value!.beneficiaries },
+   { icon: 'flag' as const, label: 'অবস্থা', value: page.value!.statusLabel },
+-])
++].filter((c) => isFilled(c.value)))
++
++const outcomes = computed(() => page.value!.outcomes.filter((o) => isFilled(o)))
++const workers = computed(() => (page.value!.team ?? []).filter((m) => isFilled(m)))
+ 
+ const galleryItems = computed<LightboxItem[]>(() =>
+   (page.value!.gallery ?? []).map((src, i) => ({
+     src,
+-    alt: `${page.value!.title} প্রকল্পের ছবি ${toBn(i + 1)}`,
++    alt: `${page.value!.title} কার্যক্রমের ছবি ${toBn(i + 1)}`,
+     category: page.value!.category,
+   })),
+ )
+ 
+-// "আরও প্রকল্প": একই ক্যাটাগরির ৩টি, না থাকলে অন্যগুলো দিয়ে পূরণ
++// "আরও কার্যক্রম": একই ক্যাটাগরির ৩টি, না থাকলে অন্যগুলো দিয়ে পূরণ
+ const related = computed(() => {
+   const others = projects.value.filter((p) => p.path !== page.value!.path)
+   const same = others.filter((p) => p.category === page.value!.category)
+@@ -59,13 +62,13 @@ const nextProject = computed(() =>
+ <template>
+   <div v-if="page" class="pb-24 lg:pb-0">
+     <div class="container-page py-4">
+-      <Breadcrumb :items="[{ label: 'হোম', to: '/' }, { label: 'প্রকল্প', to: '/projects' }, { label: page.title }]" />
++      <Breadcrumb :items="[{ label: 'হোম', to: '/' }, { label: 'কার্যক্রম', to: '/projects' }, { label: page.title }]" />
+     </div>
+ 
+     <!-- Hero -->
+     <section class="relative isolate min-h-[22rem] overflow-hidden bg-blue text-white md:min-h-[26rem]">
+       <div class="img-overlay absolute inset-0">
+-        <CoverImage :src="page.cover" :alt="`${page.title} প্রকল্পের ছবি`" :category="page.category" ratio="auto" eager sizes="100vw" class="h-full" />
++        <CoverImage :src="page.cover" :alt="`${page.title} কার্যক্রমের ছবি`" :category="page.category" ratio="auto" eager sizes="100vw" class="h-full" />
+       </div>
+       <div class="container-page relative z-10 flex min-h-[22rem] flex-col justify-end py-10 md:min-h-[26rem]">
+         <div class="mb-4 flex flex-wrap gap-2">
+@@ -97,14 +100,14 @@ const nextProject = computed(() =>
+ 
+           <ContentRenderer :value="page" class="prose-oikko mt-6" />
+ 
+-          <div class="card mt-10 border-l-4 border-blue p-6">
++          <div v-if="isFilled(page.goal)" class="card mt-10 border-l-4 border-blue p-6">
+             <h2 class="!text-xl">আমাদের লক্ষ্য</h2>
+             <p class="mt-2">{{ page.goal }}</p>
+           </div>
+ 
+-          <h2 class="mt-12 !text-2xl">যা অর্জিত হয়েছে</h2>
+-          <ul class="mt-4 space-y-3">
+-            <li v-for="(o, i) in page.outcomes" :key="i" class="flex gap-3">
++          <h2 v-if="outcomes.length" class="mt-12 !text-2xl">যা অর্জিত হয়েছে</h2>
++          <ul v-if="outcomes.length" class="mt-4 space-y-3">
++            <li v-for="(o, i) in outcomes" :key="i" class="flex gap-3">
+               <span class="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-white"><AppIcon name="check" :size="14" /></span>
+               <span>{{ o }}</span>
+             </li>
+@@ -128,20 +131,20 @@ const nextProject = computed(() =>
+     <!-- গ্যালারি -->
+     <section class="section section-alt">
+       <div class="container-page">
+-        <SectionHeading title="প্রকল্পের গ্যালারি" accent="sky" align="left" />
++        <SectionHeading title="কার্যক্রমের গ্যালারি" align="left" />
+         <div class="mt-8">
+           <GalleryGrid v-if="galleryItems.length" :items="galleryItems" />
+-          <p v-else class="card p-8 text-center text-navy/75">এই প্রকল্পের ছবি শীঘ্রই যুক্ত করা হবে।</p>
++          <p v-else class="card p-8 text-center text-navy/75">এই কার্যক্রমের ছবি শীঘ্রই যুক্ত করা হবে।</p>
+         </div>
+       </div>
+     </section>
+ 
+     <!-- যারা কাজটি করেছেন -->
+-    <section v-if="page.team?.length" class="section">
++    <section v-if="workers.length" class="section">
+       <div class="container-page">
+-        <SectionHeading title="যারা কাজটি করেছেন" accent="green" align="left" />
++        <SectionHeading title="যারা কাজটি করেছেন" align="left" />
+         <ul class="mt-8 flex flex-wrap gap-3">
+-          <li v-for="(member, i) in page.team" :key="i" class="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 font-medium">
++          <li v-for="(member, i) in workers" :key="i" class="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 font-medium">
+             <AppIcon name="users" :size="16" /> {{ member }}
+           </li>
+         </ul>
+@@ -151,22 +154,22 @@ const nextProject = computed(() =>
+       </div>
+     </section>
+ 
+-    <!-- আরও প্রকল্প -->
++    <!-- আরও কার্যক্রম -->
+     <section v-if="related.length" class="section section-alt">
+       <div class="container-page">
+-        <SectionHeading title="আরও প্রকল্প" accent="blue" align="left" />
++        <SectionHeading title="আরও কার্যক্রম" align="left" />
+         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+           <ProjectCard v-for="p in related" :key="p.path" :project="p" />
+         </div>
+ 
+-        <nav class="mt-10 flex flex-col justify-between gap-4 sm:flex-row" aria-label="আগের ও পরের প্রকল্প">
++        <nav class="mt-10 flex flex-col justify-between gap-4 sm:flex-row" aria-label="আগের ও পরের কার্যক্রম">
+           <NuxtLink v-if="prevProject" :to="prevProject.path" class="card card-hover flex items-center gap-3 p-4 sm:max-w-[48%]">
+             <AppIcon name="arrow-left" class="shrink-0 text-blue" />
+-            <span><span class="block text-sm text-navy/70">আগের প্রকল্প</span><span class="font-semibold">{{ prevProject.title }}</span></span>
++            <span><span class="block text-sm text-navy/70">আগের কার্যক্রম</span><span class="font-semibold">{{ prevProject.title }}</span></span>
+           </NuxtLink>
+           <span v-else />
+           <NuxtLink v-if="nextProject" :to="nextProject.path" class="card card-hover flex items-center justify-end gap-3 p-4 text-right sm:max-w-[48%]">
+-            <span><span class="block text-sm text-navy/70">পরের প্রকল্প</span><span class="font-semibold">{{ nextProject.title }}</span></span>
++            <span><span class="block text-sm text-navy/70">পরের কার্যক্রম</span><span class="font-semibold">{{ nextProject.title }}</span></span>
+             <AppIcon name="arrow-right" class="shrink-0 text-blue" />
+           </NuxtLink>
+         </nav>
+diff --git a/app/pages/projects/index.vue b/app/pages/projects/index.vue
+index 93c06fd..bbef049 100644
+--- a/app/pages/projects/index.vue
++++ b/app/pages/projects/index.vue
+@@ -2,7 +2,7 @@
+ import type { ProjectItem } from '~/types/project'
+ 
+ usePageSeo({
+-  title: 'আমাদের প্রকল্প',
++  title: 'আমাদের কার্যক্রম',
+   description: 'খাদ্য, শিক্ষা, বস্ত্র, দুর্যোগে সহায়তা, পরিবেশ ও স্বাবলম্বন: ঐক্যের সব কাজ এক জায়গায়।',
+ })
+ 
+@@ -17,28 +17,28 @@ const { category, query, filtered, counts, setCategory } = useProjectFilter(proj
+ <template>
+   <div>
+     <PageHero
+-      title="আমাদের প্রকল্প"
+-      subtitle="ছোট-বড় প্রতিটি কাজ এসেছে মানুষের পাশে দাঁড়ানোর ইচ্ছা থেকে। এখানে সব প্রকল্প দেখতে পাবেন।"
+-      :crumbs="[{ label: 'হোম', to: '/' }, { label: 'প্রকল্প' }]"
++      title="আমাদের কার্যক্রম"
++      subtitle="ছোট-বড় প্রতিটি কাজ এসেছে মানুষের পাশে দাঁড়ানোর ইচ্ছা থেকে। এখানে সব কার্যক্রম দেখতে পাবেন।"
++      :crumbs="[{ label: 'হোম', to: '/' }, { label: 'কার্যক্রম' }]"
+     />
+ 
+     <section class="section">
+       <div class="container-page">
+         <ProjectFilter :category="category" v-model:query="query" :counts="counts" @update:category="setCategory" />
+ 
+-        <div v-if="loading" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="প্রকল্প লোড হচ্ছে">
++        <div v-if="loading" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="কার্যক্রম লোড হচ্ছে">
+           <ProjectCardSkeleton v-for="n in 6" :key="n" />
+         </div>
+         <template v-else>
+-        <p class="mt-6 text-navy/75" aria-live="polite">{{ toBn(filtered.length) }}টি প্রকল্প পাওয়া গেছে</p>
++        <p class="mt-6 text-navy/75" aria-live="polite">{{ toBn(filtered.length) }}টি কার্যক্রম পাওয়া গেছে</p>
+ 
+         <div v-if="filtered.length" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+           <ProjectCard v-for="p in filtered" :key="p.path" :project="p" />
+         </div>
+         <div v-else class="card mt-8 p-10 text-center">
+-          <p class="text-lg font-semibold">কোনো প্রকল্প পাওয়া যায়নি</p>
++          <p class="text-lg font-semibold">কোনো কার্যক্রম পাওয়া যায়নি</p>
+           <p class="mt-2 text-navy/75">অন্য কোনো শব্দ বা ক্যাটাগরি দিয়ে খুঁজে দেখুন।</p>
+-          <button type="button" class="btn btn-outline mt-5" @click="(query = ''), setCategory('all')">সব প্রকল্প দেখুন</button>
++          <button type="button" class="btn btn-outline mt-5" @click="(query = ''), setCategory('all')">সব কার্যক্রম দেখুন</button>
+         </div>
+         </template>
+       </div>
+diff --git a/app/pages/team.vue b/app/pages/team.vue
+index 5ca369d..d039df2 100644
+--- a/app/pages/team.vue
++++ b/app/pages/team.vue
+@@ -82,14 +82,14 @@ function reset() {
+ 
+     <section v-if="founderList.length" class="section">
+       <div class="container-page space-y-8">
+-        <SectionHeading title="প্রতিষ্ঠাতা" accent="blue" />
++        <SectionHeading title="প্রতিষ্ঠাতা" />
+         <Reveal v-for="f in founderList" :key="f.name"><FounderCard :member="f" /></Reveal>
+       </div>
+     </section>
+ 
+     <section v-if="executiveList.length" class="section section-alt">
+       <div class="container-page">
+-        <SectionHeading title="কার্যনির্বাহী কমিটি" subtitle="সংগঠনের দৈনন্দিন কাজ ও সিদ্ধান্তের দায়িত্বে যারা আছেন।" accent="green" />
++        <SectionHeading title="কার্যনির্বাহী কমিটি" subtitle="সংগঠনের দৈনন্দিন কাজ ও সিদ্ধান্তের দায়িত্বে যারা আছেন।" />
+         <div class="mt-12 flex flex-wrap justify-center gap-6">
+           <Reveal v-for="(m, i) in executiveList" :key="m.name" :delay="(i % 4) * 80" class="w-full sm:w-auto">
+             <TeamCard :member="m" :index="i" />
+@@ -100,7 +100,7 @@ function reset() {
+ 
+     <section v-if="memberList.length" class="section">
+       <div class="container-page">
+-        <SectionHeading title="সদস্যবৃন্দ" subtitle="মাঠে থেকে প্রতিটি কাজ বাস্তবে রূপ দেন যারা।" accent="sky" />
++        <SectionHeading title="সদস্যবৃন্দ" subtitle="মাঠে থেকে প্রতিটি কাজ বাস্তবে রূপ দেন যারা।" />
+         <div class="mt-10 flex flex-wrap justify-center gap-4">
+           <TeamCard v-for="(m, i) in memberShown" :key="m.name" :member="m" :index="i + 1" variant="compact" />
+         </div>
+diff --git a/app/pages/terms.vue b/app/pages/terms.vue
+new file mode 100644
+index 0000000..f91c38f
+--- /dev/null
++++ b/app/pages/terms.vue
+@@ -0,0 +1,30 @@
++<script setup lang="ts">
++import { site } from '~/data/site'
++
++// TODO: খসড়া। দান ফেরত, তহবিল বদল ইত্যাদি বিষয়ে সংগঠনের সিদ্ধান্ত অনুযায়ী যাচাই করে প্রকাশ করুন।
++usePageSeo({ title: 'ব্যবহারের শর্ত', description: 'ঐক্যের ওয়েবসাইট ব্যবহার ও দান-সংক্রান্ত শর্ত।' })
++</script>
++
++<template>
++  <div>
++    <PageHero title="ব্যবহারের শর্ত" :crumbs="[{ label: 'হোম', to: '/' }, { label: 'ব্যবহারের শর্ত' }]" />
++    <section class="section">
++      <div class="container-page">
++        <div class="prose-oikko mx-auto max-w-3xl">
++          <h2>ওয়েবসাইটের তথ্য</h2>
++          <p>এই সাইটে ঐক্যের কাজ ও যোগাযোগের তথ্য দেওয়া হয়। কোনো ভুল চোখে পড়লে আমাদের জানান।</p>
++          <h2>দান</h2>
++          <ul>
++            <li>দান স্বেচ্ছায় দেওয়া হয়।</li>
++            <li>শুধু <NuxtLink to="/donate">দান করুন</NuxtLink> পেজে দেওয়া নম্বর ও অ্যাকাউন্টে টাকা পাঠান।</li>
++            <li>ভুল করে টাকা পাঠালে বা দান নিয়ে প্রশ্ন থাকলে দ্রুত আমাদের সাথে যোগাযোগ করুন।</li>
++          </ul>
++          <h2>ছবি ও লেখা</h2>
++          <p>এই সাইটের ছবি, লেখা ও লোগো অন্য কোথাও ব্যবহার করতে চাইলে আগে অনুমতি নিন।</p>
++          <h2>যোগাযোগ</h2>
++          <p><a :href="`mailto:${site.email}`">{{ site.email }}</a></p>
++        </div>
++      </div>
++    </section>
++  </div>
++</template>
+diff --git a/app/types/post.ts b/app/types/post.ts
+new file mode 100644
+index 0000000..b2872c8
+--- /dev/null
++++ b/app/types/post.ts
+@@ -0,0 +1,8 @@
++export interface PostItem {
++  path: string
++  title: string
++  summary: string
++  publishedAt: string
++  topic: string
++  cover?: string
++}
+diff --git a/app/utils/amount.ts b/app/utils/amount.ts
+new file mode 100644
+index 0000000..5f2dba5
+--- /dev/null
++++ b/app/utils/amount.ts
+@@ -0,0 +1,15 @@
++const BN = '০১২৩৪৫৬৭৮৯'
++
++/** "৫০০", "1,500", " ২ ০০০ " থেকে পূর্ণ টাকার অঙ্ক। সঠিক না হলে null। */
++export function parseAmount(input: string): number | null {
++  const s = input.replace(/[০-৯]/g, (d) => String(BN.indexOf(d))).replace(/[,\s৳]/g, '')
++  if (!/^\d{1,9}$/.test(s)) return null
++  const n = Number(s)
++  return n > 0 ? n : null
++}
++
++/** ইমেইল, অথবা ১০–১৫ অঙ্কের ফোন নম্বর (বাংলা বা ইংরেজি অঙ্ক) */
++export function isContact(input: string): boolean {
++  const s = input.trim()
++  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) || /^\+?[\d০-৯]{10,15}$/.test(s.replace(/[\s-]/g, ''))
++}
+diff --git a/app/utils/bnDate.ts b/app/utils/bnDate.ts
+new file mode 100644
+index 0000000..25b3ca7
+--- /dev/null
++++ b/app/utils/bnDate.ts
+@@ -0,0 +1,10 @@
++const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
++const BN = '০১২৩৪৫৬৭৮৯'
++const bn = (s: string | number) => String(s).replace(/\d/g, (d) => BN[Number(d)] ?? d)
++
++/** "2026-11-29" → "২৯ নভেম্বর, ২০২৬"। Date object ব্যবহার হয় না, তাই timezone-এ দিন বদলায় না। */
++export function bnDate(iso: string): string {
++  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/)
++  const month = m ? MONTHS[Number(m[2]) - 1] : undefined
++  return m && month ? `${bn(Number(m[3]))} ${month}, ${bn(m[1]!)}` : iso
++}
+diff --git a/app/utils/filled.ts b/app/utils/filled.ts
+new file mode 100644
+index 0000000..2f6b393
+--- /dev/null
++++ b/app/utils/filled.ts
+@@ -0,0 +1,5 @@
++/**
++ * যে তথ্য এখনো বসানো হয়নি, সেগুলো ডাটা ফাইলে "[ ... ]" দিয়ে শুরু।
++ * পেজে এমন লেখা কখনো দেখানো হয় না: কার্ড বা সেকশন নিজে থেকেই লুকিয়ে থাকে।
++ */
++export const isFilled = (value?: string | null): value is string => !!value && !value.trim().startsWith('[')
+diff --git a/content.config.ts b/content.config.ts
+index af54f66..c299fb0 100644
+--- a/content.config.ts
++++ b/content.config.ts
+@@ -1,6 +1,6 @@
+ import { defineCollection, defineContentConfig, z } from '@nuxt/content'
+ 
+-// content/projects/<slug>.md-এর frontmatter-এর গঠন (ধাপ ৩-এ নমুনা ফাইল আসবে)
++// content/projects/<slug>.md ও content/blog/<slug>.md-এর frontmatter-এর গঠন
+ export default defineContentConfig({
+   collections: {
+     projects: defineCollection({
+@@ -28,5 +28,17 @@ export default defineContentConfig({
+         featured: z.boolean().default(false),
+       }),
+     }),
++    posts: defineCollection({
++      type: 'page',
++      source: 'blog/*.md',
++      schema: z.object({
++        title: z.string(),
++        summary: z.string(),
++        // "YYYY-MM-DD", উদ্ধৃতি-চিহ্নের ভেতরে লিখতে হবে
++        publishedAt: z.string(),
++        topic: z.string(),
++        cover: z.string().optional(),
++      }),
++    }),
+   },
+ })
+diff --git a/content/blog/become-a-volunteer.md b/content/blog/become-a-volunteer.md
+new file mode 100644
+index 0000000..e873708
+--- /dev/null
++++ b/content/blog/become-a-volunteer.md
+@@ -0,0 +1,21 @@
++---
++title: ঐক্যের স্বেচ্ছাসেবী হবেন কীভাবে
++summary: সময় বা দক্ষতা, যা-ই দিতে পারেন, যুক্ত হওয়ার শুরুটা সহজ।
++publishedAt: "2026-11-29"
++topic: স্বেচ্ছাসেবা
++---
++
++যেকোনো বয়স ও পেশার মানুষ স্বেচ্ছাসেবী হিসেবে যুক্ত হতে পারেন।
++
++## শুরু করবেন যেভাবে
++
++1. [যুক্ত হোন](/join?type=volunteer) পেজে আপনার নাম, যোগাযোগের তথ্য ও এলাকা লিখে পাঠান।
++2. কোন ধরনের কাজে সময় দিতে পারবেন, বার্তায় জানান।
++3. আমাদের [ফেসবুক গ্রুপে](https://www.facebook.com/groups/oikko.awo/) যুক্ত হয়ে কাজের খবর রাখুন।
++
++## কী ধরনের কাজ থাকে
++
++- বিতরণের সামগ্রী গোছানো ও পৌঁছে দেওয়া
++- প্রয়োজনের পরিবার ও শিক্ষার্থীর খোঁজ নেওয়া
++- বৃক্ষরোপণ ও চারার যত্ন
++- লেখা, ছবি ও ডিজাইনে সহায়তা
+diff --git a/content/blog/donation-confirmation.md b/content/blog/donation-confirmation.md
+new file mode 100644
+index 0000000..114bcc9
+--- /dev/null
++++ b/content/blog/donation-confirmation.md
+@@ -0,0 +1,21 @@
++---
++title: দান পাঠানোর পর কীভাবে নিশ্চিত করবেন
++summary: টাকা পাঠানোর পর ট্রানজেকশন আইডি জানালে আমরা আপনার দানটি মিলিয়ে দেখতে পারি। ধাপগুলো এখানে।
++publishedAt: "2026-11-29"
++topic: দান
++---
++
++এই ওয়েবসাইটে অনলাইন পেমেন্ট নেওয়া হয় না। আপনি নিজের মোবাইল ব্যাংকিং অ্যাপ বা ব্যাংক থেকে টাকা পাঠান, তারপর আমাদের জানান।
++
++## তিনটি ধাপ
++
++1. [দান করুন](/donate) পেজ থেকে নম্বর বা ব্যাংকের তথ্য কপি করে টাকা পাঠান।
++2. ট্রানজেকশন আইডি লিখে রাখুন। নাম প্রকাশে আপত্তি থাকলে সেটাও জানান।
++3. একই পেজের নিশ্চিতকরণ ফর্মে তথ্যগুলো লিখে পাঠান, অথবা ইমেইল বা ফেসবুক পেজে জানান।
++
++## কী কী জানাবেন
++
++- কত টাকা পাঠিয়েছেন
++- কোন মাধ্যমে পাঠিয়েছেন
++- কোন তহবিলের জন্য
++- ট্রানজেকশন আইডি
+diff --git a/content/blog/safe-donation.md b/content/blog/safe-donation.md
+new file mode 100644
+index 0000000..5e2f73c
+--- /dev/null
++++ b/content/blog/safe-donation.md
+@@ -0,0 +1,20 @@
++---
++title: নিরাপদে দান করতে যা খেয়াল রাখবেন
++summary: ভুল নম্বরে টাকা চলে গেলে ফেরত পাওয়া কঠিন। পাঠানোর আগে কয়েকটি বিষয় মিলিয়ে নিন।
++publishedAt: "2026-11-29"
++topic: নিরাপত্তা
++---
++
++## পাঠানোর আগে
++
++- শুধু এই ওয়েবসাইটের [দান করুন](/donate) পেজে দেওয়া নম্বরেই টাকা পাঠান।
++- নম্বর হাতে না লিখে "কপি" বাটন ব্যবহার করুন।
++- অ্যাপে নম্বর ও টাকার অঙ্ক আরেকবার মিলিয়ে নিন।
++
++## কখনো দেবেন না
++
++আপনার PIN, OTP বা পাসওয়ার্ড দান নেওয়ার জন্য আমাদের লাগে না। কেউ আমাদের নাম করে এসব চাইলে দেবেন না।
++
++## সন্দেহ হলে
++
++টাকা পাঠানোর আগে [যোগাযোগ](/contact) পেজের ফোন নম্বর বা ইমেইলে জিজ্ঞেস করে নিন।
+diff --git a/content/projects/birthday-tree-planting.md b/content/projects/birthday-tree-planting.md
+index 5e2fd97..22904c9 100644
+--- a/content/projects/birthday-tree-planting.md
++++ b/content/projects/birthday-tree-planting.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: জন্মদিনে বৃক্ষরোপণ
+ slug: birthday-tree-planting
+ order: 5
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ আমাদের সদস্য ও শুভানুধ্যায়ীরা নিজের বা প্রিয়জনের জন্মদিনে একটি গাছ লাগান। জন্মদিন তখন শুধু একদিনের উৎসব থাকে না, বছরের পর বছর বেড়ে ওঠা একটি স্মৃতি হয়ে দাঁড়ায়।
+ 
+@@ -30,5 +31,3 @@ team:
+ 
+ - জন্মদিনে একটি চারা লাগানো হয়।
+ - চারার যত্ন নেওয়ার দায়িত্ব ভাগ করে নেওয়া হয়।
+-
+-> [এখানে বিস্তারিত বিবরণ যোগ করুন।]
+diff --git a/content/projects/clothing-and-winter-wear.md b/content/projects/clothing-and-winter-wear.md
+index d046ad3..1f83455 100644
+--- a/content/projects/clothing-and-winter-wear.md
++++ b/content/projects/clothing-and-winter-wear.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: কাপড় ও শীতবস্ত্র বিতরণ
+ slug: clothing-and-winter-wear
+ order: 3
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ উত্তরের জনপদে শীত আগে আসে, থাকেও বেশিদিন। ঠান্ডা থেকে বাঁচতে গরম কাপড় তখন বিলাসিতা নয়, প্রয়োজন। আবার উৎসবের দিনে একটি নতুন জামা শিশুর মুখে হাসি আনে।
+ 
+@@ -30,5 +31,3 @@ team:
+ 
+ - দাতাদের অনুদান ও সংগ্রহ করা কাপড় থেকে বিতরণের সামগ্রী প্রস্তুত হয়।
+ - প্রয়োজন বুঝে এলাকাভিত্তিক তালিকা করে সরাসরি পৌঁছে দেওয়া হয়।
+-
+-> [এখানে বিস্তারিত বিবরণ যোগ করুন।]
+diff --git a/content/projects/eid-food-distribution.md b/content/projects/eid-food-distribution.md
+index 05233f7..19da785 100644
+--- a/content/projects/eid-food-distribution.md
++++ b/content/projects/eid-food-distribution.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: ঈদে খাবার বিতরণ
+ slug: eid-food-distribution
+ order: 1
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ ঈদ আনন্দের দিন, কিন্তু অনেক পরিবারের জন্য এই দিনেও ভালো খাবার জোটে না। প্রতি ঈদে ঐক্যের স্বেচ্ছাসেবীরা সেই পরিবারগুলোর কাছে খাবার নিয়ে যান।
+ 
+@@ -31,5 +32,3 @@ team:
+ - আগে থেকে এলাকায় খোঁজ নিয়ে পরিবারের তালিকা তৈরি করা হয়।
+ - দাতাদের সহায়তায় খাদ্যসামগ্রী কেনা ও প্যাকেট করা হয়।
+ - স্বেচ্ছাসেবীরা সম্মানের সাথে প্রতিটি পরিবারের হাতে খাবার পৌঁছে দেন।
+-
+-> [এখানে প্রকল্পের বিস্তারিত বিবরণ, অভিজ্ঞতা বা কোনো পরিবারের অনুমতিসহ ছোট মন্তব্য যোগ করুন।]
+diff --git a/content/projects/flood-relief.md b/content/projects/flood-relief.md
+index 53cd370..5d2a65b 100644
+--- a/content/projects/flood-relief.md
++++ b/content/projects/flood-relief.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: বন্যার্তদের সহায়তা
+ slug: flood-relief
+ order: 4
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ বন্যা এলে সবার আগে বিপদে পড়ে সবচেয়ে অসহায় পরিবারগুলো। এমন সময়ে সবচেয়ে বড় কথা, দ্রুত পাশে পৌঁছানো। ঐক্যের স্বেচ্ছাসেবীরা সেই চেষ্টাই করেন।
+ 
+@@ -30,5 +31,3 @@ team:
+ 
+ - ক্ষতিগ্রস্ত এলাকার খোঁজ নিয়ে প্রয়োজনের তালিকা করা হয়।
+ - খাদ্য, পানি ও জরুরি সামগ্রী সরাসরি পরিবারের হাতে পৌঁছে দেওয়া হয়।
+-
+-> [এখানে কোন বন্যায়, কোথায় কী কাজ হয়েছিল, তার বিস্তারিত বিবরণ যোগ করুন।]
+diff --git a/content/projects/self-reliance-project.md b/content/projects/self-reliance-project.md
+index 745c584..96b4df2 100644
+--- a/content/projects/self-reliance-project.md
++++ b/content/projects/self-reliance-project.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: স্বাবলম্বী প্রকল্প
+ slug: self-reliance-project
+ order: 6
+@@ -11,7 +12,7 @@ statusLabel: চলমান
+ date: "[তারিখ]"
+ location: "[স্থান]"
+ beneficiaries: "[সংখ্যা]"
+-summary: দীর্ঘমেয়াদি এই উদ্যোগের লক্ষ্য একটাই: মানুষ যেন নিজের আয়ে চলতে পারেন এবং কারও কাছে হাত পাততে না হয়।
++summary: "দীর্ঘমেয়াদি এই উদ্যোগের লক্ষ্য একটাই: মানুষ যেন নিজের আয়ে চলতে পারেন এবং কারও কাছে হাত পাততে না হয়।"
+ goal: "[এই প্রকল্পের লক্ষ্য এক-দুই বাক্যে লিখুন]"
+ outcomes:
+   - "[ফলাফল ১]"
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ খাবার বা কাপড় দিয়ে একদিনের কষ্ট কমানো যায়, কিন্তু স্থায়ী পরিবর্তন আসে তখনই, যখন একজন মানুষ নিজের আয়ের পথ খুঁজে পান। স্বাবলম্বী প্রকল্প ঐক্যের সেই দীর্ঘমেয়াদি স্বপ্ন।
+ 
+@@ -30,5 +31,3 @@ team:
+ 
+ - পরিবারের সক্ষমতা ও আগ্রহ বুঝে উপযুক্ত কাজ বা উদ্যোগ ঠিক করা হয়।
+ - প্রয়োজনীয় সহায়তা ও পরামর্শ দেওয়া হয়, যেন তারা নিজেরাই এগিয়ে যেতে পারেন।
+-
+-> [এখানে প্রকল্পের ধরন, কী ধরনের সহায়তা দেওয়া হয়, তার বিস্তারিত বিবরণ যোগ করুন।]
+diff --git a/content/projects/student-scholarship.md b/content/projects/student-scholarship.md
+index 8e82695..c4f297d 100644
+--- a/content/projects/student-scholarship.md
++++ b/content/projects/student-scholarship.md
+@@ -1,5 +1,6 @@
+ ---
+-# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে। status/order শুধু নমুনা।
++# TODO: [ ] চিহ্নিত সব তথ্য আপনাকে বসাতে হবে (না বসানো পর্যন্ত পেজে লুকানো থাকে)। status/order শুধু নমুনা।
++# নিচের Markdown অংশে বিস্তারিত বিবরণ যোগ করতে পারেন।
+ title: শিক্ষার্থী বৃত্তি
+ slug: student-scholarship
+ order: 2
+@@ -22,7 +23,7 @@ team:
+   - "[সদস্যের নাম]"
+ ---
+ 
+-## প্রকল্প সম্পর্কে
++## কার্যক্রম সম্পর্কে
+ 
+ শিক্ষা একজন মানুষের নিজের পায়ে দাঁড়ানোর সবচেয়ে মজবুত ভিত্তি। কিন্তু অনেক শিক্ষার্থী শুধু আর্থিক কারণে পড়াশোনা থামিয়ে দেয়। ঐক্য তাদের পাশে দাঁড়ায়।
+ 
+@@ -30,5 +31,3 @@ team:
+ 
+ - শিক্ষার্থীদের পরিস্থিতি যাচাই করে বৃত্তির জন্য বাছাই করা হয়।
+ - বৃত্তির অর্থ ও প্রয়োজনীয় শিক্ষাসামগ্রী সরাসরি শিক্ষার্থী বা অভিভাবকের হাতে পৌঁছে দেওয়া হয়।
+-
+-> [এখানে বৃত্তির নিয়ম, বাছাইয়ের পদ্ধতি বা বিস্তারিত বিবরণ যোগ করুন।]
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index e1620f5..97749e2 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -2,11 +2,13 @@ import { readdirSync } from 'node:fs'
+ import { fileURLToPath } from 'node:url'
+ import tailwindcss from '@tailwindcss/vite'
+ 
+-// content/projects/*.md থেকে প্রতিটি প্রকল্পের রাউট: prerender ও sitemap দুটোতেই লাগে
+-const projectRoutes = readdirSync('content/projects')
+-  .filter((f) => f.endsWith('.md'))
+-  .map((f) => `/projects/${f.replace(/\.md$/, '')}`)
+-const pageRoutes = ['/', '/about', '/projects', '/gallery', '/team', '/donate', '/contact']
++// content/{projects,blog}/*.md থেকে প্রতিটি লেখার রাউট: prerender ও sitemap দুটোতেই লাগে
++const contentRoutes = ['projects', 'blog'].flatMap((dir) =>
++  readdirSync(`content/${dir}`)
++    .filter((f) => f.endsWith('.md'))
++    .map((f) => `/${dir}/${f.replace(/\.md$/, '')}`),
++)
++const pageRoutes = ['/', '/about', '/projects', '/funds', '/gallery', '/blog', '/team', '/join', '/donate', '/contact', '/privacy', '/terms']
+ 
+ // Nuxt 4: সোর্স কোড app/ ফোল্ডারে; content/, public/, server/ থাকে প্রজেক্টের রুটে।
+ export default defineNuxtConfig({
+@@ -63,9 +65,9 @@ export default defineNuxtConfig({
+     quality: 80,
+   },
+ 
+-  // /projects/[slug] পেজগুলো sitemap-এ যোগ করা (static রাউটগুলো আপনাআপনি আসে)
++  // [slug] পেজগুলো sitemap-এ যোগ করা (static রাউটগুলো আপনাআপনি আসে)
+   sitemap: {
+-    urls: projectRoutes.map((loc) => ({ loc })),
++    urls: contentRoutes.map((loc) => ({ loc })),
+     exclude: ['/404.html'],
+   },
+ 
+@@ -74,7 +76,8 @@ export default defineNuxtConfig({
+     prerender: {
+       crawlLinks: true, // /projects পেজের লিংক ধরে প্রতিটি /projects/<slug> তৈরি হবে
+       failOnError: true,
+-      routes: [...pageRoutes, ...projectRoutes, '/404.html'],
++      ignore: [/\?/], // /donate?fund=... এর মতো query-সহ লিংক আলাদা পেজ নয়
++      routes: [...pageRoutes, ...contentRoutes, '/404.html'],
+     },
+   },
+ 

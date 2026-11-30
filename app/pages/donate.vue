@@ -1,17 +1,11 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
-import { bankTransfer, confirmationSteps, impactTiers, isPlaceholder, mobileBanking, transparencyText, warningText } from '~/data/donation'
+import { bankTransfer, confirmationSteps, impactTiers, mobileBanking, transparencyText, warningText } from '~/data/donation'
 
 // "কত টাকায় কী হয়": আসল অঙ্ক বসানোর আগে শুধু ডেভেলপমেন্টে দেখায়, প্রকাশিত সাইটে [ ] চিহ্নসহ লেখা যেন না যায়।
-const tiersReady = !impactTiers.some((t) => isPlaceholder(t.amount) || isPlaceholder(t.title) || isPlaceholder(t.description))
+const tiersReady = impactTiers.every((t) => isFilled(t.amount) && isFilled(t.title) && isFilled(t.description))
 const showTiers = tiersReady || import.meta.dev
 const tierTones = ['bg-orange text-navy', 'bg-sky text-navy', 'bg-green-700 text-white', 'bg-blue text-white']
-
-const flow = [
-  { icon: 'heart' as const, title: 'আপনি দান করেন', text: 'নিচের যেকোনো মাধ্যমে, ছোট বা বড় যেকোনো অঙ্কে।' },
-  { icon: 'users' as const, title: 'আমরা কাজে লাগাই', text: 'স্বেচ্ছাসেবীরা সরাসরি প্রয়োজনের জায়গায় পৌঁছে দেন।' },
-  { icon: 'check' as const, title: 'আপনাকে জানাই', text: 'কোন দান কোন কাজে লেগেছে, তা আমরা জানাতে চাই।' },
-]
 
 usePageSeo({
   title: 'দান করুন',
@@ -27,26 +21,18 @@ usePageSeo({
       :crumbs="[{ label: 'হোম', to: '/' }, { label: 'দান করুন' }]"
     />
 
-    <!-- দানের পথ: তিন ধাপের বিশ্বাস-রেখা -->
-    <section class="section !pb-0" aria-label="আপনার দান যেভাবে কাজ করে">
+    <!-- দান ও নিশ্চিতকরণ -->
+    <section class="section">
       <div class="container-page">
-        <ol class="grid gap-4 md:grid-cols-3">
-          <li v-for="(f, i) in flow" :key="f.title">
-            <Reveal :delay="i * 90" class="h-full">
-              <div class="card relative h-full p-6 pl-20">
-                <span class="absolute left-6 top-6 flex h-11 w-11 items-center justify-center rounded-full bg-blue text-white"><AppIcon :name="f.icon" :size="22" /></span>
-                <h3 class="!text-xl">{{ f.title }}</h3>
-                <p class="mt-1 text-navy/80">{{ f.text }}</p>
-              </div>
-            </Reveal>
-          </li>
-        </ol>
-        <span class="stitch mx-auto mt-10 w-40" aria-hidden="true" />
+        <p class="mx-auto mb-6 max-w-2xl text-center text-navy/80">
+          এই সাইটে অনলাইন পেমেন্ট নেই। নিজের মোবাইল ব্যাংকিং অ্যাপ বা ব্যাংক থেকে টাকা পাঠান, তারপর আমাদের জানান।
+        </p>
+        <DonationConfirm />
       </div>
     </section>
 
     <!-- ভূমিকা -->
-    <section class="section">
+    <section class="section !pt-0">
       <div class="container-page">
         <div class="mx-auto max-w-2xl text-center">
           <h2>আপনার দান কোথায় যায়</h2>
@@ -76,7 +62,7 @@ usePageSeo({
     <!-- মোবাইল ব্যাংকিং -->
     <section class="section section-alt">
       <div class="container-page">
-        <SectionHeading eyebrow="দানের মাধ্যম" title="মোবাইল ব্যাংকিং" accent="green" />
+        <SectionHeading title="মোবাইল ব্যাংকিং" />
         <div class="mt-10 grid gap-6 md:grid-cols-3">
           <DonationCard
             v-for="m in mobileBanking"
@@ -86,22 +72,15 @@ usePageSeo({
             :rows="[
               { label: 'নম্বর', value: m.number, copyValue: m.copyValue },
               { label: 'অ্যাকাউন্টের ধরন', value: m.accountType },
-            ]"
+            ].filter((r) => isFilled(r.value))"
           />
         </div>
 
-        <h2 class="mt-16 text-center !text-2xl">ব্যাংক ট্রান্সফার</h2>
+        <h2 id="bank" class="mt-16 text-center !text-2xl">ব্যাংক ট্রান্সফার</h2>
         <div class="mx-auto mt-8 max-w-2xl">
-          <DonationCard title="ব্যাংকের তথ্য" tone="blue" :rows="bankTransfer" />
+          <DonationCard title="ব্যাংকের তথ্য" tone="blue" :rows="bankTransfer.filter((r) => isFilled(r.value))" />
         </div>
 
-        <p
-          v-if="mobileBanking.some((m) => isPlaceholder(m.accountType))"
-          class="mx-auto mt-6 max-w-2xl rounded-2xl bg-pink/10 p-4 text-center text-pink"
-        >
-          <!-- TODO: অ্যাকাউন্টের ধরন (Personal/Merchant/Agent) ও রাউটিং নম্বর বসানো হলে এই সতর্কতা আপনাআপনি সরে যাবে (শুধু অ্যাকাউন্টের ধরনের জন্য) -->
-          [কিছু তথ্য এখনো বসানো হয়নি, প্রকাশের আগে data/donation.ts ফাইল দেখুন।]
-        </p>
       </div>
     </section>
 

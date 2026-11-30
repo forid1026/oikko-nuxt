@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { milestones, type MilestoneColor } from '~/data/milestones'
+import { milestones as allMilestones, type MilestoneColor } from '~/data/milestones'
 
 // সর্বোচ্চ ১০টি স্লাইডারে; বেশি থাকলে "সব মাইলফলক" বাটনে modal। ডেস্কটপে অনুভূমিক scroll-snap, মোবাইলে swipe।
 const MAX = 10
+// শুধু যেগুলোর বছর ও শিরোনাম বসানো হয়েছে
+const milestones = allMilestones.filter((m) => isFilled(m.year) && isFilled(m.title))
 const shown = computed(() => milestones.slice(0, MAX))
 const hasMore = milestones.length > MAX
 
@@ -35,7 +37,7 @@ const dialog = ref<HTMLDialogElement | null>(null)
           <div class="p-6">
             <p class="text-4xl font-bold" :class="yearText[m.color]">{{ m.year }}</p>
             <h3 class="mt-2">{{ m.title }}</h3>
-            <p class="mt-2 text-navy/80">{{ m.text }}</p>
+            <p v-if="isFilled(m.text)" class="mt-2 text-navy/80">{{ m.text }}</p>
           </div>
         </article>
       </div>

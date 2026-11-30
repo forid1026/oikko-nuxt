@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { milestones } from '~/data/milestones'
 import { site } from '~/data/site'
 import type { ProjectItem } from '~/types/project'
 
@@ -6,6 +7,8 @@ usePageSeo({
   title: 'আমাদের সম্পর্কে',
   description: `ঐক্যের গল্প, মিশন ও মূল্যবোধ। ${site.foundedYear} সাল থেকে আমরা সারা বাংলাদেশে মানুষের পাশে আছি।`,
 })
+
+const hasMilestones = milestones.some((m) => isFilled(m.year) && isFilled(m.title))
 
 const { data } = await useAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
 const projects = computed(() => (data.value ?? []) as ProjectItem[])
@@ -30,7 +33,7 @@ const values = [
     <section class="section">
       <div class="container-page grid items-start gap-10 lg:grid-cols-2">
         <Reveal>
-          <SectionHeading eyebrow="আমাদের গল্প" title="যেভাবে শুরু" align="left" accent="blue" />
+          <SectionHeading title="যেভাবে শুরু" align="left" />
           <div class="mt-6 space-y-4 text-lg">
             <p>
               ২০১৫ সালে স্বেচ্ছাসেবী উদ্যোগ হিসেবে ঐক্যের যাত্রা শুরু। তারপর থেকে আমরা সারা বাংলাদেশে
@@ -63,7 +66,7 @@ const values = [
 
     <section class="section">
       <div class="container-page">
-        <SectionHeading eyebrow="যা আমরা মানি" title="আমাদের মূল্যবোধ" accent="green" />
+        <SectionHeading title="আমাদের মূল্যবোধ" />
         <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <Reveal v-for="(v, i) in values" :key="v.title" :delay="i * 80">
             <div class="tile h-full p-7 shadow-card" :class="v.tone">
@@ -78,16 +81,16 @@ const values = [
     </section>
 
     <!-- যাত্রাপথ: মাইলফলক + বছর ধরে কাজ -->
-    <section class="section section-alt" aria-labelledby="milestone-title">
+    <section v-if="hasMilestones" class="section section-alt" aria-labelledby="milestone-title">
       <div class="container-page">
-        <SectionHeading id="milestone-title" eyebrow="যাত্রাপথ" title="আমাদের মাইলফলক" accent="sky" />
+        <SectionHeading id="milestone-title" title="আমাদের মাইলফলক" />
       </div>
       <div class="container-page mt-10 px-0 sm:px-6"><MilestoneSlider /></div>
     </section>
 
     <YearlyWork :projects="projects" />
 
-    <section class="section" :class="'section-alt'">
+    <section class="section section-alt">
       <div class="container-page">
         <Reveal>
           <div class="card mx-auto max-w-3xl p-8 text-center md:p-10">

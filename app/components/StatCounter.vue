@@ -7,12 +7,12 @@ const { el, value: current } = useCountUp(props.value ?? 0)
 const numText = computed(() => (props.plain ? toBn(props.value ?? 0) : formatBn(current.value)))
 const shown = computed(() => props.text ?? `${numText.value}${props.suffix ?? ''}`)
 // গোনার সময় সংখ্যার প্রস্থ বদলে লাফ না দিতে চূড়ান্ত সংখ্যার প্রস্থ আগেই ধরে রাখি
-const finalLength = computed(() => (props.text ?? `${props.plain ? toBn(props.value ?? 0) : formatBn(props.value ?? 0)}${props.suffix ?? ''}`).length)
+const finalLength = computed(() => `${props.plain ? toBn(props.value ?? 0) : formatBn(props.value ?? 0)}${props.suffix ?? ''}`.length)
 </script>
 
 <template>
   <div ref="el" class="text-center">
-    <p class="inline-block text-center font-display text-4xl font-bold sm:text-5xl md:text-6xl" :class="dark ? 'text-white' : 'text-blue'" :style="{ minWidth: `${finalLength * 0.62}em` }">{{ shown }}</p>
+    <p class="inline-block text-center font-display font-bold" :class="[dark ? 'text-white' : 'text-blue', text ? 'text-3xl sm:text-4xl xl:text-5xl' : 'text-4xl sm:text-5xl']" :style="text ? undefined : { minWidth: `${finalLength * 0.62}em` }">{{ shown }}</p>
     <p class="mt-1 font-medium" :class="dark ? 'text-white/90' : 'text-navy/80'">{{ label }}</p>
   </div>
 </template>

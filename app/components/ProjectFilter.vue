@@ -14,13 +14,13 @@ const tabs: { key: CategoryFilter; label: string }[] = [
 <template>
   <div class="space-y-5">
     <div class="relative max-w-md">
-      <label for="project-search" class="sr-only">প্রকল্প খুঁজুন</label>
+      <label for="project-search" class="sr-only">কার্যক্রম খুঁজুন</label>
       <AppIcon name="search" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy/60" />
       <input
         id="project-search"
         type="search"
         :value="query"
-        placeholder="প্রকল্পের নাম দিয়ে খুঁজুন"
+        placeholder="কার্যক্রমের নাম দিয়ে খুঁজুন"
         class="w-full rounded-full border border-blue/20 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-blue focus:ring-2 focus:ring-sky"
         @input="$emit('update:query', ($event.target as HTMLInputElement).value)"
       />

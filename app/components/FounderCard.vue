@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { founder } from '~/data/founder'
 import type { TeamMember } from '~/data/team'
 
 // প্রতিষ্ঠাতার বড় বিশেষ card (টিম পেজে)। উক্তি থাকলে তবেই দেখায়।
@@ -29,7 +30,7 @@ defineProps<{ member: TeamMember }>()
       <p class="text-navy/70">{{ member.nameEn }}</p>
       <blockquote v-if="member.quote" class="mt-5 border-l-4 border-green pl-4 text-lg text-navy/90">“{{ member.quote }}”</blockquote>
       <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
-        <NuxtLink to="/about#founder" class="btn btn-outline !py-2">প্রতিষ্ঠাতার কথা পড়ুন</NuxtLink>
+        <NuxtLink v-if="isFilled(founder.pullQuote)" to="/about#founder" class="btn btn-outline !py-2">প্রতিষ্ঠাতার কথা পড়ুন</NuxtLink>
         <a v-if="member.facebook" :href="member.facebook" target="_blank" rel="noopener noreferrer" class="btn btn-primary !py-2"><AppIcon name="facebook" :size="18" /> ফেসবুক</a>
       </div>
     </div>

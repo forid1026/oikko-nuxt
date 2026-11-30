@@ -82,14 +82,14 @@ function reset() {
 
     <section v-if="founderList.length" class="section">
       <div class="container-page space-y-8">
-        <SectionHeading title="প্রতিষ্ঠাতা" accent="blue" />
+        <SectionHeading title="প্রতিষ্ঠাতা" />
         <Reveal v-for="f in founderList" :key="f.name"><FounderCard :member="f" /></Reveal>
       </div>
     </section>
 
     <section v-if="executiveList.length" class="section section-alt">
       <div class="container-page">
-        <SectionHeading title="কার্যনির্বাহী কমিটি" subtitle="সংগঠনের দৈনন্দিন কাজ ও সিদ্ধান্তের দায়িত্বে যারা আছেন।" accent="green" />
+        <SectionHeading title="কার্যনির্বাহী কমিটি" subtitle="সংগঠনের দৈনন্দিন কাজ ও সিদ্ধান্তের দায়িত্বে যারা আছেন।" />
         <div class="mt-12 flex flex-wrap justify-center gap-6">
           <Reveal v-for="(m, i) in executiveList" :key="m.name" :delay="(i % 4) * 80" class="w-full sm:w-auto">
             <TeamCard :member="m" :index="i" />
@@ -100,7 +100,7 @@ function reset() {
 
     <section v-if="memberList.length" class="section">
       <div class="container-page">
-        <SectionHeading title="সদস্যবৃন্দ" subtitle="মাঠে থেকে প্রতিটি কাজ বাস্তবে রূপ দেন যারা।" accent="sky" />
+        <SectionHeading title="সদস্যবৃন্দ" subtitle="মাঠে থেকে প্রতিটি কাজ বাস্তবে রূপ দেন যারা।" />
         <div class="mt-10 flex flex-wrap justify-center gap-4">
           <TeamCard v-for="(m, i) in memberShown" :key="m.name" :member="m" :index="i + 1" variant="compact" />
         </div>
