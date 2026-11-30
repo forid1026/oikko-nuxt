@@ -322,11 +322,6 @@
 .balance {
   text-wrap: balance;
 }
-/* অবতার/ছবির চারপাশে সেলাই-রিং */
-.avatar-stitch {
-  outline: 2px dashed var(--color-blue);
-  outline-offset: 4px;
-}
 
 /* ---------- scroll-reveal (Reveal কম্পোনেন্ট ধাপ ২-এ আসবে) ---------- */
 .reveal {
