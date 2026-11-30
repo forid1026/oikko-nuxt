@@ -58,7 +58,7 @@ const weights = [
 
     <section class="mt-12">
       <h2 class="!text-lg text-sky-700">লাইন ছাঁটা (line-clamp-2), নিচের মাত্রা কাটছে কিনা</h2>
-      <p class="mt-2 line-clamp-2 max-w-md pb-[0.2em] text-lg">{{ sentence }} {{ sentence }} {{ sentence }}</p>
+      <p class="mt-2 line-clamp-2 max-w-md text-lg">{{ sentence }} {{ sentence }} {{ sentence }}</p>
     </section>
   </div>
 </template>

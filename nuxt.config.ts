@@ -15,7 +15,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: true },
 
-  modules: ['@nuxt/fonts', '@nuxt/image', '@nuxt/content', '@nuxtjs/sitemap'],
+  modules: ['@nuxt/image', '@nuxt/content', '@nuxtjs/sitemap'],
 
   css: ['~/assets/css/main.css'],
 
@@ -47,17 +47,12 @@ export default defineNuxtConfig({
       link: [
         // TODO: public/logo.png ফাইলটি আপনাকে বসাতে হবে
         { rel: 'icon', type: 'image/png', href: '/logo.png' },
-        // বাংলা অঙ্কের ছোট ফন্ট আগে থেকে লোড (শুধু ~৪ KB)
+        // মূল হরফ ও বাংলা অঙ্কের ছোট ফন্ট আগে থেকে লোড
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/hind-siliguri/hind-siliguri-400.woff2', crossorigin: 'anonymous' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/hind-siliguri/hind-siliguri-700.woff2', crossorigin: 'anonymous' },
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/noto-bengali-digits.woff2', crossorigin: 'anonymous' },
       ],
     },
-  },
-
-  // বাংলা হরফ: শুধু Hind Siliguri। যে ওজনগুলো ব্যবহার হয়, ঠিক সেগুলোই লোড হয়; bengali ও latin দুই subset-ই আছে।
-  fonts: {
-    families: [
-      { name: 'Hind Siliguri', provider: 'google', global: true, weights: [400, 500, 600, 700], styles: ['normal'], subsets: ['bengali', 'latin'] },
-    ],
   },
 
   image: {

@@ -93,6 +93,5 @@ const fundKey = (f: Fund) => f.slug
     </section>
 
     <PartnerStrip />
-    <div class="pt-14"><NewsletterBand /></div>
   </div>
 </template>

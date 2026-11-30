@@ -68,7 +68,7 @@ function onKey(e: KeyboardEvent) {
           <NuxtLink v-for="p in items" :key="p.path" :to="p.path" class="card card-hover flex flex-col gap-2 p-5">
             <span class="self-start rounded-full px-3 py-1 text-sm font-semibold" :class="categories[p.category].badge">{{ p.categoryLabel }}</span>
             <h3 class="text-blue">{{ p.title }}</h3>
-            <p class="line-clamp-2 pb-[0.2em] text-navy/80">{{ p.summary }}</p>
+            <p class="line-clamp-2 text-navy/80">{{ p.summary }}</p>
           </NuxtLink>
         </div>
 

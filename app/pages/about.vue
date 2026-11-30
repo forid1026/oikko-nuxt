@@ -37,7 +37,7 @@ const values = [
           <div class="mt-6 space-y-4 text-lg">
             <p>
               ২০১৫ সালে স্বেচ্ছাসেবী উদ্যোগ হিসেবে ঐক্যের যাত্রা শুরু। তারপর থেকে আমরা সারা বাংলাদেশে
-              {{ toBn(site.stats.people) }}+ মানুষের পাশে দাঁড়িয়েছি, আর আজ আমাদের সাথে আছেন {{ toBn(site.stats.members) }}+ সক্রিয় সদস্য।
+              {{ formatBn(site.stats.people) }}+ মানুষের পাশে দাঁড়িয়েছি, আর আজ আমাদের সাথে আছেন {{ toBn(site.stats.members) }}+ সক্রিয় সদস্য।
             </p>
           </div>
         </Reveal>

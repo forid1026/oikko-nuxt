@@ -12,7 +12,7 @@ defineProps<{ post: PostItem }>()
     </div>
     <div class="flex flex-1 flex-col p-4">
       <h3 class="line-clamp-2 pb-[0.15em] group-hover:text-blue">{{ post.title }}</h3>
-      <p class="mt-1 line-clamp-3 flex-1 pb-[0.2em] text-navy/80">{{ post.summary }}</p>
+      <div class="flex-1"><p class="mt-1 line-clamp-3 text-navy/80">{{ post.summary }}</p></div>
       <p class="mt-3 text-sm text-navy/70"><time :datetime="post.publishedAt">{{ bnDate(post.publishedAt) }}</time></p>
     </div>
   </NuxtLink>

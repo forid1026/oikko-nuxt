@@ -1,7 +1,7 @@
 # ঐক্য (Oikko) ওয়েবসাইট
 
 অলাভজনক স্বেচ্ছাসেবী সংগঠন "ঐক্য"-এর সম্পূর্ণ static, বাংলা ভাষার ওয়েবসাইট।
-Nuxt 4 · Vue 3 · TypeScript · Tailwind CSS v4 · @nuxt/content · @nuxt/image · @nuxt/fonts · @nuxtjs/sitemap
+Nuxt 4 · Vue 3 · TypeScript · Tailwind CSS v4 · @nuxt/content · @nuxt/image · @nuxtjs/sitemap
 
 ## স্থানীয়ভাবে চালানো
 
