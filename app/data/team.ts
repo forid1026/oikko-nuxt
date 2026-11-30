@@ -21,7 +21,7 @@ export interface TeamMember {
 
 export const team: TeamMember[] = [
   // TODO: নাম যাচাই করুন
-  { name: 'হাবিবুর রহমান হিমু', nameEn: 'Habibur Rahman Hemu', role: 'প্রতিষ্ঠাতা', group: 'founder', order: 0, photo: '/img/team/hemu.jpg' },
+  { name: 'হাবিবুর রহমান হেমু', nameEn: 'Habibur Rahman Hemu', role: 'প্রতিষ্ঠাতা', group: 'founder', order: 0, photo: '/img/team/hemu.jpg' },
   // TODO: নাম যাচাই করুন
   { name: 'হারুন-অর-রশিদ', nameEn: 'Harun ur Rashid', role: 'সভাপতি', group: 'executive', order: 1, photo: '/img/team/harun.jpg' },
   // TODO: নাম যাচাই করুন

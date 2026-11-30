@@ -14,7 +14,7 @@ const category = computed(() => (props.fund.category === 'general' ? 'selfrelian
     </div>
     <div class="flex flex-1 flex-col p-4">
       <h3>{{ fund.title }}</h3>
-      <p class="mt-1 line-clamp-3 flex-1 pb-[0.2em] text-navy/80">{{ fund.summary }}</p>
+      <div class="flex-1"><p class="mt-1 line-clamp-3 text-navy/80">{{ fund.summary }}</p></div>
       <NuxtLink :to="{ path: '/donate', query: { fund: fund.slug } }" class="btn btn-primary mt-4 w-full" :aria-label="`${fund.title}-এ দান করুন`">
         দান করুন
       </NuxtLink>

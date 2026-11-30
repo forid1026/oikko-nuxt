@@ -15,6 +15,5 @@ usePageSeo({
         <li v-for="f in funds" :key="f.slug"><FundCard :fund="f" /></li>
       </ul>
     </section>
-    <NewsletterBand />
   </div>
 </template>

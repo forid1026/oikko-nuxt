@@ -18,6 +18,5 @@ const posts = computed(() => (data.value ?? []) as PostItem[])
         <p v-else class="card p-8 text-center text-navy/75">প্রথম লেখা শীঘ্রই আসছে।</p>
       </div>
     </section>
-    <NewsletterBand />
   </div>
 </template>

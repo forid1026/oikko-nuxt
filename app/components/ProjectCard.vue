@@ -15,7 +15,8 @@ const meta = computed(() => categories[props.project.category])
         {{ project.categoryLabel }}, {{ project.statusLabel }}
       </p>
       <h3 class="mt-1">{{ project.title }}</h3>
-      <p class="mt-1 line-clamp-2 flex-1 pb-[0.2em] text-navy/80">{{ project.summary }}</p>
+      <!-- flex-1 বাইরের ঘরে: line-clamp-এর <p> টেনে লম্বা করলে পরের লাইন উঁকি দেয় -->
+      <div class="flex-1"><p class="mt-1 line-clamp-2 text-navy/80">{{ project.summary }}</p></div>
       <p v-if="isFilled(project.beneficiaries)" class="mt-2 flex items-center gap-2 text-sm font-medium text-navy/80">
         <AppIcon name="users" :size="16" /> উপকারভোগী: {{ project.beneficiaries }}
       </p>

@@ -1,6 +1,39 @@
 @import 'tailwindcss';
 
 /*
+ * Hind Siliguri সাইটের ভেতরেই রাখা (public/fonts/hind-siliguri, OFL লাইসেন্স), পুরো ফাইল, কোনো subset ছাঁটা নেই।
+ * বাইরে থেকে নামানো হয় না, তাই সব কম্পিউটার ও build-এ যুক্তাক্ষর একই থাকে।
+ */
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/hind-siliguri-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/hind-siliguri-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/hind-siliguri-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/hind-siliguri-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
  * বাংলা অঙ্কের (০১২৩৪৫৬৭৮৯) জন্য আলাদা ফন্ট: Hind Siliguri-তে অঙ্ক (বিশেষ করে ১) ছোট আকারে ভেঙে যায়।
  * Noto Sans Bengali থেকে শুধু ১০টি অঙ্ক কেটে (প্রায় ৪ KB) নেওয়া হয়েছে, বাকি সব বাংলা অক্ষর Hind Siliguri-তেই থাকে।
  * unicode-range-এর কারণে শুধু অঙ্ক থাকলেই এই ফাইল লোড হয়।
