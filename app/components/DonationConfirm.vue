@@ -5,9 +5,8 @@ import { findFund, funds, quickAmounts } from '~/data/funds'
 // দানের পুরো পথ: ১) তহবিল ও অঙ্ক বেছে নিন ২) নিজের অ্যাপ থেকে টাকা পাঠান ৩) ট্রানজেকশন আইডি জানান।
 // এই সাইটে কোনো টাকা লেনদেন হয় না।
 const route = useRoute()
-const draftContact = useState('donor-contact', () => '')
 
-const form = reactive({ fund: 'general', amount: '', method: 'bkash', name: '', contact: draftContact.value, trx: '', _gotcha: '' })
+const form = reactive({ fund: 'general', amount: '', method: 'bkash', name: '', contact: '', trx: '', _gotcha: '' })
 const errors = reactive({ amount: '', contact: '', trx: '' })
 const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
 

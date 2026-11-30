@@ -8,8 +8,8 @@ import { joinTypes } from '~/data/join'
   <section class="section" aria-labelledby="join-title">
     <div class="container-page">
       <SectionHeading id="join-title" title="আমাদের সাথে যুক্ত হোন" subtitle="যেভাবে পারেন, সেভাবেই পাশে থাকুন।" />
-      <ul class="mt-8 grid gap-4 sm:grid-cols-3">
-        <li v-for="(t, i) in joinTypes" :key="t.key" :class="i === 0 ? 'sm:col-span-3' : ''">
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+        <li v-for="(t, i) in joinTypes" :key="t.key" :class="i === 0 ? 'sm:col-span-2' : ''">
           <NuxtLink
             :to="{ path: '/join', query: { type: t.key } }"
             class="tile group flex h-full flex-col items-center justify-center gap-3 p-8 text-center shadow-card transition-shadow hover:shadow-card-hover"

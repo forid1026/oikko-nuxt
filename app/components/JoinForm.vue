@@ -36,7 +36,7 @@ function submit() {
 
 <template>
   <div>
-    <div class="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="যুক্ত হওয়ার ধরন">
+    <div class="grid gap-3 sm:grid-cols-3" role="group" aria-label="যুক্ত হওয়ার ধরন">
       <button
         v-for="t in joinTypes"
         :key="t.key"

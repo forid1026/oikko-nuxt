@@ -31,8 +31,7 @@ const fundKey = (f: Fund) => f.slug
 <template>
   <div>
     <HeroSlider />
-    <QuickDonate />
-    <PillarCards />
+    <JourneyPath />
 
     <!-- সংখ্যা -->
     <section class="bg-blue-900 py-10 text-white" aria-label="সংখ্যায় ঐক্য">
@@ -75,7 +74,6 @@ const fundKey = (f: Fund) => f.slug
       </div>
     </section>
 
-    <VideoSection />
     <JoinTiles />
     <!-- প্রতিষ্ঠাতার বার্তা: data/founder.ts-এ লেখা বসালে দেখায় -->
     <FounderBand />
