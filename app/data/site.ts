@@ -64,7 +64,6 @@ export const footerColumns: { title: string; items: NavItem[] }[] = [
     title: 'যুক্ত হোন',
     items: [
       { label: 'নিয়মিত দাতা', to: '/join?type=regular-donor' },
-      { label: 'দাতা সদস্য', to: '/join?type=donor-member' },
       { label: 'স্বেচ্ছাসেবী', to: '/join?type=volunteer' },
       { label: 'প্রচার সহযোগী', to: '/join?type=promoter' },
     ],

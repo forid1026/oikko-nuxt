@@ -65,7 +65,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
 
 <template>
   <section
-    class="group relative isolate -mt-(--header-h) h-[42rem] touch-pan-y select-none overflow-hidden bg-blue-900 text-white md:h-[40rem] lg:h-[44rem]"
+    class="group relative isolate -mt-(--header-h) h-[36rem] touch-pan-y select-none overflow-hidden bg-blue-900 text-white lg:h-[42rem]"
     role="region"
     aria-roledescription="carousel"
     aria-label="ঐক্যের কাজের স্লাইড"
@@ -117,7 +117,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
         <!-- লেখা পড়ার জন্য --blue-900 থেকে স্বচ্ছ overlay (সাদা লেখা, WCAG AA) -->
         <div class="absolute inset-0 bg-linear-to-r from-blue-900/95 via-blue-900/75 to-blue-900/20" />
 
-        <div class="container-page relative flex h-full flex-col justify-center pb-28 pt-(--header-h)">
+        <div class="container-page relative flex h-full flex-col justify-center pb-16 pt-(--header-h)">
           <div class="max-w-xl">
             <h2 class="step balance !text-white" style="--i: 0; font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.3">{{ s.title }}</h2>
             <p class="step mt-3 text-lg text-white/95" style="--i: 1">{{ s.text }}</p>
@@ -130,8 +130,8 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
       </div>
     </div>
 
-    <!-- নিচে: স্লাইড বেছে নেওয়া ও pause/play (দ্রুত দান কার্ডের ঠিক উপরে) -->
-    <div class="absolute inset-x-0 bottom-20 z-20 md:bottom-24">
+    <!-- নিচে: স্লাইড বেছে নেওয়া ও pause/play -->
+    <div class="absolute inset-x-0 bottom-5 z-20 md:bottom-7">
       <div class="container-page flex items-center gap-3">
         <div class="flex w-48 gap-2 sm:w-72">
           <button
