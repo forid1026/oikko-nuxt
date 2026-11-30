@@ -8,11 +8,11 @@ export interface FounderSection {
 }
 
 export const founder = {
-  name: 'হাবিবুর রহমান হেমু', // TODO: বানান যাচাই করুন
+  name: 'হাবিবুর রহমান হিমু', // TODO: বানান যাচাই করুন
   nameEn: 'Habibur Rahman Hemu',
   role: 'প্রতিষ্ঠাতা, ঐক্য',
   photo: '/img/team/hemu.jpg',
-  photoAlt: 'ঐক্যের প্রতিষ্ঠাতা হাবিবুর রহমান হেমু',
+  photoAlt: 'ঐক্যের প্রতিষ্ঠাতা হাবিবুর রহমান হিমু',
 
   /** /about-এর বড় উক্তি (pull-quote) */
   pullQuote: '[প্রতিষ্ঠাতার উক্তি এখানে বসবে]',

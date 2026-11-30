@@ -17,11 +17,30 @@ const matches = (m: TeamMember) => {
   const q = query.value.trim().toLowerCase()
   return !q || [m.name, m.nameEn, m.role].some((s) => s.toLowerCase().includes(q))
 }
-const founderList = computed(() => (group.value === 'all' || group.value === 'founder' ? founders.filter(matches) : []))
-const executiveList = computed(() => (group.value === 'all' || group.value === 'executive' ? executives.filter(matches) : []))
-const memberList = computed(() => (group.value === 'all' || group.value === 'member' ? members.filter(matches) : []))
-const memberShown = computed(() => memberList.value.slice(0, visible.value))
-const total = computed(() => founderList.value.length + executiveList.value.length + memberList.value.length)
+// পুরো টিম এক "কাঁথা"য়: আগে প্রতিষ্ঠাতা, তারপর কমিটি, তারপর সদস্য
+const pick = (key: TeamGroup, list: TeamMember[]) => (group.value === 'all' || group.value === key ? list.filter(matches) : [])
+const leaders = computed(() => [...pick('founder', founders), ...pick('executive', executives)])
+const memberList = computed(() => pick('member', members))
+const shown = computed(() => [...leaders.value, ...memberList.value.slice(0, visible.value)])
+const total = computed(() => leaders.value.length + memberList.value.length)
+
+// প্রতিটি টুকরোর নাম-পট্টির রঙ (সব জোড়াই পড়ার মতো contrast)
+const tones = ['bg-blue text-white', 'bg-pink text-white', 'bg-green-700 text-white', 'bg-orange text-navy', 'bg-sky-700 text-white']
+
+// পুরো তালিকা দেখালে প্রতিষ্ঠাতার টুকরো বড় (২×২); খোঁজা বা ফিল্টারে সব টুকরো সমান
+const featured = computed(() => group.value === 'all' && !query.value.trim())
+const isLarge = (m: TeamMember) => featured.value && m.group === 'founder'
+
+// "আপনার জায়গা" টুকরো সারির ফাঁকা ঘর ভরে; ফাঁকা না থাকলে পুরো সারি নেয়
+const inviteSpan = computed(() => {
+  if (!featured.value) return 'col-span-full'
+  const cells = shown.value.reduce((n, m) => n + (isLarge(m) ? 4 : 1), 0)
+  // মোবাইলে প্রতিষ্ঠাতা ২ ঘর চওড়া, উচ্চতায় ১ সারি
+  const small = shown.value.filter((m) => !isLarge(m)).length
+  const mobile = small % 2 ? 'col-span-1' : 'col-span-2'
+  const wide = ['lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'][cells % 4]
+  return `${mobile} ${cells < 8 && cells % 4 === 1 ? 'lg:col-span-1' : wide}`
+})
 
 // ফিল্টার-বাটন: শুধু যে দলে সদস্য আছে সেগুলো
 const tabs = computed(() => {
@@ -49,89 +68,66 @@ function reset() {
       :crumbs="[{ label: 'হোম', to: '/' }, { label: 'টিম' }]"
     />
 
-    <!-- সার্চ ও ফিল্টার -->
-    <section class="border-b border-blue/10 bg-white py-6" aria-label="টিমের সদস্য খুঁজুন">
-      <div class="container-page flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="relative w-full lg:max-w-md">
-          <label for="team-search" class="sr-only">নাম বা পদবী দিয়ে খুঁজুন</label>
-          <AppIcon name="search" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy/60" />
-          <input
-            id="team-search"
-            v-model="query"
-            type="search"
-            placeholder="নাম বা পদবী দিয়ে খুঁজুন"
-            class="w-full rounded-full border border-blue/20 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-blue focus:ring-2 focus:ring-sky"
-          />
-        </div>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="দল অনুযায়ী ফিল্টার">
-          <button
-            v-for="t in tabs"
-            :key="t.key"
-            type="button"
-            class="rounded-full border-2 px-4 py-2 font-medium transition-colors duration-200"
-            :class="group === t.key ? 'border-blue bg-blue text-white' : 'border-blue/20 bg-white text-navy hover:border-blue'"
-            :aria-pressed="group === t.key"
-            @click="group = t.key"
-          >
-            {{ t.label }} <span class="ml-1 text-sm opacity-80">({{ toBn(t.count) }})</span>
-          </button>
-        </div>
-      </div>
-      <p class="sr-only" aria-live="polite">{{ toBn(total) }} জন পাওয়া গেছে</p>
-    </section>
+    <section class="section bg-kantha" aria-labelledby="team-title">
+      <div class="container-page !max-w-5xl">
+        <h2 id="team-title" class="sr-only">টিমের সদস্য</h2>
 
-    <section v-if="founderList.length" class="section">
-      <div class="container-page space-y-8">
-        <SectionHeading title="প্রতিষ্ঠাতা" />
-        <Reveal v-for="f in founderList" :key="f.name"><FounderCard :member="f" /></Reveal>
-      </div>
-    </section>
-
-    <section v-if="executiveList.length" class="section section-alt">
-      <div class="container-page">
-        <SectionHeading title="কার্যনির্বাহী কমিটি" subtitle="সংগঠনের দৈনন্দিন কাজ ও সিদ্ধান্তের দায়িত্বে যারা আছেন।" />
-        <div class="mt-12 flex flex-wrap justify-center gap-6">
-          <Reveal v-for="(m, i) in executiveList" :key="m.name" :delay="(i % 4) * 80" class="w-full sm:w-auto">
-            <TeamCard :member="m" :index="i" />
-          </Reveal>
+        <!-- ফিল্টার ও সার্চ -->
+        <div class="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="দল অনুযায়ী ফিল্টার">
+            <button
+              v-for="t in tabs"
+              :key="t.key"
+              type="button"
+              class="cursor-pointer rounded-full border-2 px-4 py-1.5 font-medium transition-colors duration-200"
+              :class="group === t.key ? 'border-blue bg-blue text-white' : 'border-blue/20 bg-white text-navy hover:border-blue'"
+              :aria-pressed="group === t.key"
+              @click="group = t.key"
+            >
+              {{ t.label }} <span class="ml-1 text-sm opacity-80">({{ toBn(t.count) }})</span>
+            </button>
+          </div>
+          <div class="relative w-full md:max-w-64">
+            <label for="team-search" class="sr-only">নাম বা পদবী দিয়ে খুঁজুন</label>
+            <AppIcon name="search" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy/60" />
+            <input
+              id="team-search"
+              v-model="query"
+              type="search"
+              placeholder="নাম বা পদবী দিয়ে খুঁজুন"
+              class="w-full rounded-full border border-blue/20 bg-white py-2.5 pl-12 pr-4 outline-none transition focus:border-blue focus:ring-2 focus:ring-sky"
+            />
+          </div>
         </div>
-      </div>
-    </section>
+        <p class="sr-only" aria-live="polite">{{ toBn(total) }} জন পাওয়া গেছে</p>
 
-    <section v-if="memberList.length" class="section">
-      <div class="container-page">
-        <SectionHeading title="সদস্যবৃন্দ" subtitle="মাঠে থেকে প্রতিটি কাজ বাস্তবে রূপ দেন যারা।" />
-        <div class="mt-10 flex flex-wrap justify-center gap-4">
-          <TeamCard v-for="(m, i) in memberShown" :key="m.name" :member="m" :index="i + 1" variant="compact" />
-        </div>
-        <div v-if="memberList.length > visible" class="mt-8 text-center">
-          <button type="button" class="btn btn-outline" @click="visible += PAGE">
-            আরও দেখুন ({{ toBn(memberList.length - visible) }} জন)
-          </button>
-        </div>
-      </div>
-    </section>
+        <!-- টিমের কাঁথা -->
+        <ul v-if="total" class="mt-6 grid grid-cols-2 gap-3 rounded-[2rem] bg-white p-3 shadow-card-hover lg:grid-cols-4">
+          <li v-for="(m, i) in shown" :key="m.name" :class="isLarge(m) ? 'col-span-2 aspect-[4/5] lg:row-span-2 lg:aspect-auto' : 'aspect-[4/5]'">
+            <TeamPatch :member="m" :tone="tones[i % tones.length] ?? ''" :large="isLarge(m)" />
+          </li>
+          <li :class="inviteSpan">
+            <div class="flex h-full min-h-56 flex-col items-center justify-center gap-3 rounded-[22px] border-[3px] border-dashed border-blue/40 bg-surface px-4 py-8 text-center">
+              <h3 class="balance !text-xl text-blue md:!text-2xl">এই কাঁথায় আপনার জায়গা খালি আছে</h3>
+              <p class="balance text-navy/80">সময় বা দক্ষতা, যা-ই দিতে পারেন।</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <NuxtLink :to="{ path: '/join', query: { type: 'volunteer' } }" class="btn btn-primary">স্বেচ্ছাসেবী হোন</NuxtLink>
+                <a :href="site.facebookGroup" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><AppIcon name="users" :size="18" /> ফেসবুক গ্রুপ</a>
+              </div>
+            </div>
+          </li>
+        </ul>
 
-    <section v-if="!total" class="section">
-      <div class="container-page">
-        <div class="card mx-auto max-w-md p-10 text-center">
+        <div v-else class="card mx-auto mt-6 max-w-md p-10 text-center">
           <p class="text-lg font-semibold">কাউকে খুঁজে পাওয়া যায়নি</p>
           <p class="mt-2 text-navy/75">অন্য নাম বা দল দিয়ে চেষ্টা করুন।</p>
           <button type="button" class="btn btn-outline mt-5" @click="reset">সবাইকে দেখুন</button>
         </div>
+
+        <div v-if="memberList.length > visible" class="mt-8 text-center">
+          <button type="button" class="btn btn-outline" @click="visible += PAGE">আরও দেখুন ({{ toBn(memberList.length - visible) }} জন)</button>
+        </div>
       </div>
     </section>
-
-    <CtaBand
-      title="আমাদের সাথে যুক্ত হোন"
-      text="সময় বা দক্ষতা, যা-ই দিতে পারেন, ঐক্যে আপনার জায়গা আছে।"
-      button-label="যোগাযোগ করুন"
-      to="/contact"
-      :donate="false"
-    >
-      <a :href="site.facebookGroup" target="_blank" rel="noopener noreferrer" class="btn border-2 border-white/60 text-white hover:bg-white hover:text-blue">
-        <AppIcon name="users" :size="18" /> ফেসবুক গ্রুপে আসুন
-      </a>
-    </CtaBand>
   </div>
 </template>
