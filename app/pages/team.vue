@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
-import { executives, founders, members, type TeamGroup, type TeamMember } from '~/data/team'
+import type { TeamGroup, TeamMember } from '~/data/team'
 
 usePageSeo({
   title: 'আমাদের টিম',
   description: 'ঐক্যের প্রতিষ্ঠাতা, কার্যনির্বাহী কমিটি ও সদস্যবৃন্দ, যাদের হাত ধরে প্রতিটি কাজ এগিয়ে যায়।',
 })
+
+// টিম API (/v1/team) থেকে আসে, শুধু এই পেজে (প্রতিটি পেজে পুরো তালিকা যায় না)।
+// lazy: পেজ আগে খোলে, তালিকা আসা পর্যন্ত skeleton।
+type TeamResponse = { founders: TeamMember[]; executives: TeamMember[]; members: TeamMember[] }
+const { data, status } = await useLazyAsyncData('team', () => apiGet<TeamResponse>('/team'))
+const loading = computed(() => status.value === 'pending' && !data.value)
+const founders = computed(() => data.value?.founders ?? [])
+const executives = computed(() => data.value?.executives ?? [])
+const members = computed(() => data.value?.members ?? [])
 
 // সার্চ ও ফিল্টার সবসময় থাকে। সদস্য বেশি হলে প্রথমে ১২ জন, "আরও দেখুন" বাটনে আরও ১২ জন।
 const PAGE = 12
@@ -19,8 +28,8 @@ const matches = (m: TeamMember) => {
 }
 // পুরো টিম এক "কাঁথা"য়: আগে প্রতিষ্ঠাতা, তারপর কমিটি, তারপর সদস্য
 const pick = (key: TeamGroup, list: TeamMember[]) => (group.value === 'all' || group.value === key ? list.filter(matches) : [])
-const leaders = computed(() => [...pick('founder', founders), ...pick('executive', executives)])
-const memberList = computed(() => pick('member', members))
+const leaders = computed(() => [...pick('founder', founders.value), ...pick('executive', executives.value)])
+const memberList = computed(() => pick('member', members.value))
 const shown = computed(() => [...leaders.value, ...memberList.value.slice(0, visible.value)])
 const total = computed(() => leaders.value.length + memberList.value.length)
 
@@ -45,10 +54,10 @@ const inviteSpan = computed(() => {
 // ফিল্টার-বাটন: শুধু যে দলে সদস্য আছে সেগুলো
 const tabs = computed(() => {
   const all: { key: 'all' | TeamGroup; label: string; count: number }[] = [
-    { key: 'all', label: 'সবাই', count: founders.length + executives.length + members.length },
-    { key: 'founder', label: 'প্রতিষ্ঠাতা', count: founders.length },
-    { key: 'executive', label: 'কার্যনির্বাহী কমিটি', count: executives.length },
-    { key: 'member', label: 'সদস্যবৃন্দ', count: members.length },
+    { key: 'all', label: 'সবাই', count: founders.value.length + executives.value.length + members.value.length },
+    { key: 'founder', label: 'প্রতিষ্ঠাতা', count: founders.value.length },
+    { key: 'executive', label: 'কার্যনির্বাহী কমিটি', count: executives.value.length },
+    { key: 'member', label: 'সদস্যবৃন্দ', count: members.value.length },
   ]
   return all.filter((t) => t.key === 'all' || t.count > 0)
 })
@@ -102,7 +111,8 @@ function reset() {
         <p class="sr-only" aria-live="polite">{{ toBn(total) }} জন পাওয়া গেছে</p>
 
         <!-- টিমের কাঁথা -->
-        <ul v-if="total" class="mt-6 grid grid-cols-2 gap-3 rounded-[2rem] bg-white p-3 shadow-card-hover lg:grid-cols-4">
+        <TeamSkeleton v-if="loading" class="mt-6" />
+        <ul v-else-if="total" class="mt-6 grid grid-cols-2 gap-3 rounded-[2rem] bg-white p-3 shadow-card-hover lg:grid-cols-4">
           <li v-for="(m, i) in shown" :key="m.name" :class="isLarge(m) ? 'col-span-2 aspect-[4/5] lg:row-span-2 lg:aspect-auto' : 'aspect-[4/5]'">
             <TeamPatch :member="m" :tone="tones[i % tones.length] ?? ''" :large="isLarge(m)" />
           </li>

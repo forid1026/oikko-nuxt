@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+
 // টিমের সদস্যদের তালিকা। নতুন সদস্য যোগ করতে শুধু নিচের তালিকায় একটি { ... } যোগ করুন।
 // পেজ আপনাআপনি group ও order দেখে সাজাবে: ১ জন থেকে ১০০+ জন, সবই চলবে।
 //
@@ -22,7 +24,7 @@ export interface TeamMember {
   zoom?: number
 }
 
-export const team: TeamMember[] = [
+export const team: TeamMember[] = reactive([
   // TODO: নাম যাচাই করুন
   { name: 'হাবিবুর রহমান হেমু', nameEn: 'Habibur Rahman Hemu', role: 'প্রতিষ্ঠাতা', group: 'founder', order: 0, photo: '/img/team/hemu.jpg', focus: '58% 20%' },
   // TODO: নাম যাচাই করুন
@@ -35,10 +37,18 @@ export const team: TeamMember[] = [
   { name: 'ফারজানা আরজু', nameEn: 'Farjana Arju', role: 'সদস্য', group: 'member', order: 4, photo: '' },
   { name: 'শেখ ফরিদ', nameEn: 'Sheikh Farid', role: 'সদস্য', group: 'member', order: 5, photo: '/img/team/farid.jpg' },
   { name: 'রাজিউল ইসলাম রাজু', nameEn: 'Rajiul Islam', role: 'সদস্য', group: 'member', order: 6, photo: '/img/team/raju.webp' },
-]
+])
 
 const byOrder = (a: TeamMember, b: TeamMember) => a.order - b.order || a.name.localeCompare(b.name, 'bn')
 
-export const founders = team.filter((m) => m.group === 'founder').sort(byOrder)
-export const executives = team.filter((m) => m.group === 'executive').sort(byOrder)
-export const members = team.filter((m) => m.group === 'member').sort(byOrder)
+export const founders: TeamMember[] = reactive([])
+export const executives: TeamMember[] = reactive([])
+export const members: TeamMember[] = reactive([])
+
+/** team বদলালে (API থেকে এলে) group অনুযায়ী তালিকা আবার সাজায় */
+export function groupTeam() {
+  for (const [list, group] of [[founders, 'founder'], [executives, 'executive'], [members, 'member']] as const) {
+    list.splice(0, list.length, ...team.filter((m) => m.group === group).sort(byOrder))
+  }
+}
+groupTeam()

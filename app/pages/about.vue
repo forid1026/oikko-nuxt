@@ -5,15 +5,21 @@ import type { ProjectItem } from '~/types/project'
 
 usePageSeo({
   title: 'আমাদের সম্পর্কে',
-  description: `ঐক্যের গল্প, মিশন ও মূল্যবোধ। ${site.foundedYear} সাল থেকে আমরা সারা বাংলাদেশে মানুষের পাশে আছি।`,
+  description: `ঐক্যের গল্প, মিশন ও মূল্যবোধ। ${toBn(site.foundedYear)} সাল থেকে আমরা সারা বাংলাদেশে মানুষের পাশে আছি।`,
 })
 
 const hasMilestones = milestones.some((m) => isFilled(m.year) && isFilled(m.title))
 
-const { data } = await useAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
+const { data } = await useLazyAsyncData('projects-all', () => apiGet<ProjectItem[]>('/projects'))
 const projects = computed(() => (data.value ?? []) as ProjectItem[])
 
 // TODO: ভিশনের বাক্যটি আমি মিশন থেকে সাজিয়েছি। আপনাদের নিজস্ব ভিশন থাকলে সেটি বসান।
+const startStats = computed(() => [
+  { label: 'যাত্রা শুরু', value: toBn(site.foundedYear), tone: 'bg-blue text-white' },
+  { label: 'মানুষের পাশে', value: `${formatBn(site.stats.people)}+`, tone: 'bg-green-700 text-white' },
+  { label: 'সক্রিয় সদস্য', value: `${toBn(site.stats.members)}+`, tone: 'bg-orange text-navy' },
+])
+
 const values = [
   { icon: 'heart' as const, title: 'মানবতা', text: 'প্রতিটি মানুষ সমান মর্যাদার যোগ্য, এই বিশ্বাস থেকেই আমাদের সব কাজ।', tone: 'bg-pink text-white', badge: 'bg-white text-pink' },
   { icon: 'check' as const, title: 'সততা ও স্বচ্ছতা', text: 'দাতার প্রতিটি টাকার হিসাব আমরা খোলামেলাভাবে জানাতে চাই।', tone: 'bg-blue text-white', badge: 'bg-white text-blue' },
@@ -31,26 +37,36 @@ const values = [
     />
 
     <section class="section">
-      <div class="container-page grid items-start gap-10 lg:grid-cols-2">
+      <div class="container-page grid items-stretch gap-10 lg:grid-cols-[1.15fr_1fr]">
         <Reveal>
           <SectionHeading title="যেভাবে শুরু" align="left" />
-          <div class="mt-6 space-y-4 text-lg">
+          <div class="mt-6 space-y-4 text-lg md:text-xl md:leading-[1.9]">
             <p>
-              ২০১৫ সালে স্বেচ্ছাসেবী উদ্যোগ হিসেবে ঐক্যের যাত্রা শুরু। তারপর থেকে আমরা সারা বাংলাদেশে
-              {{ formatBn(site.stats.people) }}+ মানুষের পাশে দাঁড়িয়েছি, আর আজ আমাদের সাথে আছেন {{ toBn(site.stats.members) }}+ সক্রিয় সদস্য।
+              <span class="font-semibold text-blue">২০১৫ সালে</span> তেঁতুলিয়ার কয়েকজন তরুণের স্বেচ্ছাসেবী উদ্যোগ হিসেবে ঐক্যের যাত্রা শুরু।
+              চারপাশের মানুষের কষ্ট দেখে মনে হয়েছিল, একা যা পারা যায় না, সবাই মিলে তা সম্ভব।
+            </p>
+            <p>
+              ঈদের খাবার আর শীতের কম্বল থেকে শুরু করে শিক্ষা সহায়তা, দুর্যোগে পাশে দাঁড়ানো, চিকিৎসা, বৃক্ষরোপণ আর স্বাবলম্বী প্রকল্প,
+              প্রয়োজন যেখানে, আমরা সেখানেই পৌঁছানোর চেষ্টা করি।
             </p>
           </div>
+          <dl class="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
+            <div v-for="s in startStats" :key="s.label" class="tile p-4 text-center shadow-card sm:p-5" :class="s.tone">
+              <dt class="text-sm opacity-90 sm:text-base">{{ s.label }}</dt>
+              <dd class="text-2xl font-bold sm:text-3xl">{{ s.value }}</dd>
+            </div>
+          </dl>
         </Reveal>
-        <Reveal :delay="100">
-          <div class="space-y-6">
-            <div class="card border-l-4 border-blue p-7">
+        <Reveal :delay="100" class="h-full">
+          <div class="flex h-full flex-col gap-6">
+            <div class="card flex flex-1 flex-col justify-center border-l-4 border-blue p-7">
               <h2 class="!text-2xl">আমাদের মিশন</h2>
               <p class="mt-3 text-lg">
                 সমাজের সুবিধাবঞ্চিত মানুষ, বিশেষ করে অতি দরিদ্র, গৃহহীন ও এতিম শিশুদের মানসম্মত শিক্ষা, পুষ্টি ও আশ্রয়ের মাধ্যমে
                 দেশের সম্পদে পরিণত করতে সহায়তা করা।
               </p>
             </div>
-            <div class="card border-l-4 border-green p-7">
+            <div class="card flex flex-1 flex-col justify-center border-l-4 border-green p-7">
               <h2 class="!text-2xl">আমাদের ভিশন</h2>
               <p class="mt-3 text-lg">এমন একটি সমাজ, যেখানে কাউকে আর কারও কাছে হাত পাততে হয় না, প্রতিটি মানুষ নিজের পায়ে দাঁড়াতে পারেন।</p>
             </div>

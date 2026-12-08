@@ -11,10 +11,21 @@ export interface ProjectItem {
   statusLabel: string
   summary: string
   beneficiaries: string
-  cover?: string
+  cover?: string | null
   order: number
   date: string
   featured?: boolean
+}
+
+/** /v1/projects/{slug}: content HTML (অ্যাডমিনের এডিটর থেকে) */
+export interface ProjectDetail extends ProjectItem {
+  location: string
+  goal: string
+  outcomes: string[]
+  team: string[]
+  gallery: string[]
+  content: string | null
+  seo?: { metaTitle?: string | null; metaDescription?: string | null }
 }
 
 export interface LightboxItem {

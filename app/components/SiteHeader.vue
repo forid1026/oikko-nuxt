@@ -58,12 +58,12 @@ watch(() => route.fullPath, closeMenu)
           <img :src="site.logo" alt="ঐক্য সংগঠনের লোগো" width="1178" height="1275" class="h-13 w-auto md:h-15" />
         </NuxtLink>
 
-        <nav class="hidden items-center lg:flex" aria-label="প্রধান মেনু">
+        <nav class="hidden items-center gap-1 lg:flex" aria-label="প্রধান মেনু">
           <NuxtLink
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="whitespace-nowrap rounded-lg px-1.5 py-2 text-[0.9375rem] font-medium transition-colors duration-200 xl:px-2.5 xl:text-base"
+            class="whitespace-nowrap rounded-lg px-2 py-2 text-[0.9375rem] font-medium transition-colors duration-200 xl:px-3 xl:text-base"
             :class="isActive(item.to) ? 'bg-surface text-blue' : 'text-navy hover:bg-surface hover:text-blue'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >

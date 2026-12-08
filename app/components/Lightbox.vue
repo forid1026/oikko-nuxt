@@ -10,6 +10,9 @@ const current = computed(() => (props.index === null ? null : (props.items[props
 const root = ref<HTMLElement | null>(null)
 const closeBtn = ref<HTMLButtonElement | null>(null)
 let lastFocused: HTMLElement | null = null
+/** বড় ছবি লোড হওয়া পর্যন্ত spinner */
+const loaded = ref(false)
+watch(() => current.value?.src, () => (loaded.value = false))
 
 function onKeydown(e: KeyboardEvent) {
   if (props.index === null) return
@@ -76,7 +79,22 @@ onBeforeUnmount(() => {
       </button>
 
       <figure class="flex max-h-full max-w-5xl flex-col items-center">
-        <NuxtImg v-if="current.src" :src="current.src" :alt="current.alt" sizes="100vw" class="max-h-[75vh] w-auto rounded-2xl object-contain" />
+        <!-- sizes-এ breakpoint দিতে হয়: শুধু "100vw" দিলে @nuxt/image ১–২px চওড়া ছবি বানায় (ফাঁকা দেখায়) -->
+        <div v-if="current.src" class="relative flex items-center justify-center">
+          <span v-if="!loaded" class="absolute h-10 w-10 animate-spin rounded-full border-4 border-white/30 border-t-white" aria-hidden="true" />
+          <NuxtImg
+            :key="current.src"
+            :src="current.src"
+            :alt="current.alt"
+            :width="current.width"
+            :height="current.height"
+            sizes="xs:100vw sm:100vw md:100vw lg:1024px xl:1280px"
+            class="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain transition-opacity duration-200"
+            :class="loaded ? 'opacity-100' : 'opacity-0'"
+            @load="loaded = true"
+            @error="loaded = true"
+          />
+        </div>
         <div
           v-else
           class="flex items-center justify-center rounded-2xl"

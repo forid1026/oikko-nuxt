@@ -2,18 +2,25 @@ import { site } from '~/data/site'
 
 export type SubmitStatus = 'idle' | 'sending' | 'sent' | 'mailto' | 'error'
 
+/** কোন API ঠিকানায় কী পাঠাবে, যেমন { path: '/contact', body: { name, contact, ... } } */
+export interface ApiTarget {
+  path: string
+  body: Record<string, unknown>
+}
+
 /**
- * সব ফর্ম (যোগাযোগ, যুক্ত হোন, দান নিশ্চিতকরণ) এক পথে পাঠায়।
- * Formspree ID বসানো থাকলে সরাসরি পাঠায়। না থাকলে দর্শকের ইমেইল অ্যাপে লেখা বসিয়ে খোলে:
- * তখন status 'mailto', অর্থাৎ দর্শককে নিজে Send চাপতে হবে ("পাঠানো হয়েছে" বলা যাবে না)।
+ * সব ফর্ম (যোগাযোগ, যুক্ত হোন, দান নিশ্চিতকরণ, খবর) এক পথে পাঠায়: oikko-api-তে (POST /v1/...)।
+ * API না পেলে status 'error': তখন দর্শক ইমেইল অ্যাপে বা লেখা কপি করে পাঠাতে পারেন।
+ * api না দিলে সরাসরি ইমেইল অ্যাপ খোলে (status 'mailto': দর্শককে নিজে Send চাপতে হবে)।
  */
 export function useFormSubmit() {
   const status = ref<SubmitStatus>('idle')
   const mailtoHref = ref('')
   const messageText = ref('')
-  const configured = !site.formspreeEndpoint.includes('[YOUR_ID]')
+  /** API-র ভুলের বার্তা (যেমন ৪২২-এ কোন ঘর ভুল) */
+  const errorText = ref('')
 
-  async function send(subject: string, fields: Record<string, string>, honeypot = '') {
+  async function send(subject: string, fields: Record<string, string>, honeypot = '', api?: ApiTarget) {
     // honeypot ভরা থাকলে এটি বট। সফল দেখিয়ে চুপচাপ বাদ দিই।
     if (honeypot) {
       status.value = 'sent'
@@ -24,26 +31,26 @@ export function useFormSubmit() {
       .map(([k, v]) => `${k}: ${v.trim()}`)
       .join('\n')
     mailtoHref.value = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageText.value)}`
+    errorText.value = ''
 
-    if (!configured) {
+    if (!api) {
       status.value = 'mailto'
       window.location.href = mailtoHref.value
       return
     }
     status.value = 'sending'
     try {
-      await $fetch(site.formspreeEndpoint, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: { _subject: subject, ...fields },
-      })
+      await apiFetch(api.path, { method: 'POST', body: { ...api.body, _gotcha: '' } })
       status.value = 'sent'
-    } catch {
+    } catch (e: any) {
+      const data = e?.data
+      const first = data?.errors ? (Object.values(data.errors)[0] as string[] | undefined)?.[0] : undefined
+      errorText.value = first || data?.message || ''
       status.value = 'error'
     }
   }
 
   const reset = () => (status.value = 'idle')
 
-  return { status, mailtoHref, messageText, send, reset }
+  return { status, mailtoHref, messageText, errorText, send, reset }
 }

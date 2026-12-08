@@ -5,7 +5,10 @@ const { status, mailtoHref, send } = useFormSubmit()
 
 function submit() {
   error.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : 'সঠিক ইমেইল লিখুন।'
-  if (!error.value) send('খবর পেতে চাই', { 'ইমেইল': email.value, 'অনুরোধ': 'ঐক্যের কাজের খবর ইমেইলে পাঠাবেন।' })
+  if (!error.value) send('খবর পেতে চাই', { 'ইমেইল': email.value, 'অনুরোধ': 'ঐক্যের কাজের খবর ইমেইলে পাঠাবেন।' }, '', {
+      path: '/newsletter',
+      body: { email: email.value.trim() },
+    })
 }
 </script>
 

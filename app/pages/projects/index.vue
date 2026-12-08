@@ -7,7 +7,7 @@ usePageSeo({
 })
 
 // lazy: পেজ বদলের সময় আগে পেজ খুলে skeleton দেখায়, ডাটা এলে কার্ড বসে (prerender-এ ডাটা আগেই থাকে)
-const { data, status } = await useLazyAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
+const { data, status } = await useLazyAsyncData('projects-all', () => apiGet<ProjectItem[]>('/projects'))
 const loading = computed(() => status.value === 'pending' && !data.value)
 const projects = computed(() => (data.value ?? []) as ProjectItem[])
 

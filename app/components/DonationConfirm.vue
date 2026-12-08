@@ -8,7 +8,7 @@ const route = useRoute()
 
 const form = reactive({ fund: 'general', amount: '', method: 'bkash', name: '', contact: '', trx: '', _gotcha: '' })
 const errors = reactive({ amount: '', contact: '', trx: '' })
-const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
+const { status, mailtoHref, messageText, errorText, send, reset } = useFormSubmit()
 
 // static সাইটে server query জানে না, তাই mount-এর পরে URL থেকে মান বসে
 function fromRoute() {
@@ -40,13 +40,17 @@ function submit() {
       'যোগাযোগ': form.contact,
     },
     form._gotcha,
+    {
+      path: '/donations',
+      body: { fund: form.fund, amount: String(amount.value), method: form.method, trx_id: form.trx, name: form.name, contact: form.contact },
+    },
   )
 }
 </script>
 
 <template>
   <div>
-    <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
+    <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" :error-text="errorText" @reset="reset" />
 
     <form v-else class="grid items-start gap-6 lg:grid-cols-2" novalidate @submit.prevent="submit">
       <div class="card space-y-5 p-5 md:p-7">

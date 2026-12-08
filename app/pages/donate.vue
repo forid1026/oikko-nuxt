@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
-import { bankTransfer, confirmationSteps, impactTiers, mobileBanking, transparencyText, warningText } from '~/data/donation'
+import { bankTransfer, confirmationSteps, impactTiers, mobileBanking, donationTexts } from '~/data/donation'
 
 // "কত টাকায় কী হয়": আসল অঙ্ক বসানোর আগে শুধু ডেভেলপমেন্টে দেখায়, প্রকাশিত সাইটে [ ] চিহ্নসহ লেখা যেন না যায়।
 const tiersReady = impactTiers.every((t) => isFilled(t.amount) && isFilled(t.title) && isFilled(t.description))
@@ -106,12 +106,12 @@ usePageSeo({
             <AppIcon name="alert" :size="28" class="mt-1 shrink-0 text-pink" />
             <div>
               <h3 class="text-pink">সতর্কতা</h3>
-              <p class="mt-1 text-lg">{{ warningText }}</p>
+              <p class="mt-1 text-lg">{{ donationTexts.warning }}</p>
             </div>
           </div>
           <div class="card p-6">
             <h3>স্বচ্ছতা</h3>
-            <p class="mt-2 text-lg text-navy/85">{{ transparencyText }}</p>
+            <p class="mt-2 text-lg text-navy/85">{{ donationTexts.transparency }}</p>
           </div>
         </div>
       </div>

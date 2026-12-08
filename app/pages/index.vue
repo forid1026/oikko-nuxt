@@ -11,7 +11,7 @@ usePageSeo({
 })
 
 // lazy: পেজ বদলের সময় আগে পেজ খুলে skeleton দেখায় (prerender-এ ডাটা আগেই থাকে)
-const { data, status } = await useLazyAsyncData('home-projects', () => queryCollection('projects').order('order', 'ASC').all())
+const { data, status } = await useLazyAsyncData('home-projects', () => apiGet<ProjectItem[]>('/projects', { status: 'ongoing' }))
 const loading = computed(() => status.value === 'pending' && !data.value)
 const all = computed(() => (data.value ?? []) as ProjectItem[])
 // চলমান কার্যক্রমের মধ্যে featured: true চিহ্নিতগুলো; একটিও না থাকলে সব চলমান
@@ -21,8 +21,9 @@ const ongoing = computed(() => {
   return featured.length ? featured : running
 })
 
-const { data: postData } = await useLazyAsyncData('home-posts', () => queryCollection('posts').order('publishedAt', 'DESC').limit(3).all())
+const { data: postData, status: postStatus } = await useLazyAsyncData('home-posts', () => apiGet<PostItem[]>('/blogs', { per_page: 3 }))
 const posts = computed(() => (postData.value ?? []) as PostItem[])
+const postsLoading = computed(() => postStatus.value === 'pending' && !postData.value)
 
 const projectKey = (p: ProjectItem) => p.path
 const fundKey = (f: Fund) => f.slug
@@ -80,10 +81,13 @@ const fundKey = (f: Fund) => f.slug
     <PhotoGrid />
 
     <!-- ব্লগ -->
-    <section v-if="posts.length" class="section bg-kantha" aria-labelledby="blog-title">
+    <section v-if="postsLoading || posts.length" class="section bg-kantha" aria-labelledby="blog-title">
       <div class="container-page">
         <SectionHeading id="blog-title" title="ব্লগ" />
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-if="postsLoading" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="লেখা লোড হচ্ছে">
+          <PostCardSkeleton v-for="n in 3" :key="n" />
+        </div>
+        <div v-else class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <PostCard v-for="p in posts" :key="p.path" :post="p" />
         </div>
         <div class="mt-8 text-center">

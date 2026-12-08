@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+
 // প্রতিষ্ঠাতার কথা: শুধু এই ফাইলের লেখা বদলালেই /about ও হোমের অংশ বদলে যাবে।
 // TODO: নিচের সব [ ] চিহ্নিত লেখা আপনি দেবেন। প্রতিষ্ঠাতার কাঁচা উত্তর পাঠালে সেটি উত্তম পুরুষে
 // সম্পাদনা করে এখানে বসানো হবে; আমার পক্ষ থেকে কোনো ঘটনা, সাল, সংখ্যা বা উক্তি যোগ হবে না।
@@ -7,7 +9,7 @@ export interface FounderSection {
   paragraphs: string[]
 }
 
-export const founder = {
+export const founder = reactive({
   name: 'হাবিবুর রহমান হিমু', // TODO: বানান যাচাই করুন
   nameEn: 'Habibur Rahman Hemu',
   role: 'প্রতিষ্ঠাতা, ঐক্য',
@@ -24,4 +26,4 @@ export const founder = {
     { title: 'ভাবনাটি যেভাবে এল', paragraphs: ['[কোন ভাবনা বা ঘটনা থেকে ঐক্যের জন্ম, তা এখানে বসবে।]'] },
     { title: 'আমাদের স্বপ্ন', paragraphs: ['[ঐক্যকে নিয়ে প্রতিষ্ঠাতার স্বপ্ন এখানে বসবে।]'] },
   ] as FounderSection[],
-}
+})

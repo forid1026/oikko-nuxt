@@ -1,3 +1,4 @@
+import { reactive } from 'vue'
 import type { ProjectCategory } from './categories'
 
 // হোমের hero slider: ৪–৫টি স্লাইড। ছবি বদলাতে public/img/slides/-তে ফাইল রেখে image: '/img/slides/নাম.jpg' দিন।
@@ -17,7 +18,7 @@ export interface Slide {
   imageAlt: string
 }
 
-export const slides: Slide[] = [
+export const slides: Slide[] = reactive([
   {
     id: 'intro',
     category: 'education',
@@ -66,4 +67,4 @@ export const slides: Slide[] = [
     href: '/projects/self-reliance-project',
     imageAlt: 'স্বাবলম্বী প্রকল্পের ছবি',
   },
-]
+])

@@ -9,48 +9,53 @@ const sections = founder.sections.map((s) => ({ ...s, paragraphs: s.paragraphs.f
 </script>
 
 <template>
-  <section id="founder" class="section overflow-x-clip" aria-labelledby="founder-title">
+  <section id="founder" class="overflow-x-clip py-12 md:py-16" aria-labelledby="founder-title">
     <div class="container-page">
-      <Reveal class="mx-auto max-w-4xl">
-        <figure class="letter relative rounded-2xl px-6 pb-8 pt-7 shadow-card-hover sm:px-10 md:px-14 md:pb-12 md:pt-10">
-          <span class="stitch absolute inset-x-6 top-0 !h-1.5" aria-hidden="true" />
+      <Reveal class="mx-auto max-w-3xl">
+        <figure class="letter relative rounded-2xl p-6 shadow-card-hover md:p-8">
+          <span class="stitch absolute inset-x-6 top-0 !h-1" aria-hidden="true" />
 
-          <div class="flex flex-col-reverse gap-8 md:flex-row md:items-start md:justify-between md:gap-14">
-            <div class="md:flex-1">
-              <h2 id="founder-title" class="!text-3xl md:!text-4xl">তেঁতুলিয়া থেকে চিঠি</h2>
-              <p class="mt-1 text-navy/70">প্রতিষ্ঠাতার নিজের কথা</p>
-              <blockquote v-if="hasQuote" class="mt-8 text-2xl leading-[1.9] text-navy md:text-3xl md:leading-[1.8]">“{{ founder.pullQuote }}”</blockquote>
-              <p v-else class="mt-8 text-xl leading-[1.9] text-navy/60 md:text-2xl">{{ founder.name }}-এর নিজের লেখা কথা শীঘ্রই এই চিঠিতে আসছে।</p>
-            </div>
-
+          <div class="flex flex-col items-center gap-7 md:flex-row md:items-start md:gap-8">
             <!-- ডাকটিকিটে প্রতিষ্ঠাতার ছবি, তার উপর সিলমোহর -->
-            <div class="relative self-center md:self-start">
-              <div class="rotate-3 drop-shadow-lg">
+            <div class="relative shrink-0">
+              <div class="-rotate-3 drop-shadow-md">
                 <div class="stamp">
-                  <NuxtImg :src="founder.photo" :alt="founder.photoAlt" width="176" height="208" sizes="sm:176px" loading="lazy" class="block h-52 w-44 object-cover object-top" />
+                  <NuxtImg :src="founder.photo" :alt="founder.photoAlt" width="144" height="172" sizes="sm:144px" loading="lazy" class="block h-[10.75rem] w-36 object-cover object-top" />
                 </div>
               </div>
-              <div class="postmark absolute -bottom-6 -left-12 flex h-28 w-28 -rotate-12 flex-col items-center justify-center rounded-full text-center font-bold leading-tight" aria-hidden="true">
-                <span class="text-sm">তেঁতুলিয়া</span>
-                <span class="text-2xl">{{ toBn(site.foundedYear) }}</span>
-                <span class="text-sm">পঞ্চগড়</span>
+              <div class="postmark absolute -bottom-5 -right-5 flex h-20 w-20 -rotate-12 flex-col items-center justify-center rounded-full text-center font-bold leading-tight" aria-hidden="true">
+                <span class="text-xs">তেঁতুলিয়া</span>
+                <span class="text-lg leading-tight">{{ toBn(site.foundedYear) }}</span>
+                <span class="text-xs">পঞ্চগড়</span>
               </div>
+            </div>
+
+            <div class="min-w-0 flex-1 text-center md:text-left">
+              <h2 id="founder-title" class="!text-2xl md:!text-3xl">তেঁতুলিয়া থেকে চিঠি</h2>
+              <blockquote v-if="hasQuote" class="mt-3 text-lg leading-[1.85] text-navy md:text-xl">“{{ founder.pullQuote }}”</blockquote>
+              <p v-else class="mt-3 text-lg text-navy/60">{{ founder.name }}-এর নিজের লেখা কথা শীঘ্রই এই চিঠিতে আসছে।</p>
+              <figcaption class="mt-4 border-t-2 border-dashed border-blue/20 pt-3 md:text-right">
+                <span class="block text-xl font-semibold text-blue">{{ founder.name }}</span>
+                <span class="block text-sm text-navy/70">{{ founder.role }}</span>
+              </figcaption>
             </div>
           </div>
 
-          <figcaption class="mt-8 flex flex-col items-end border-t-2 border-dashed border-blue/25 pt-5 text-right">
-            <span class="text-2xl font-semibold text-blue">{{ founder.name }}</span>
-            <span class="text-navy/70">{{ founder.role }}</span>
-          </figcaption>
+          <!-- বাকি চিঠি চাইলে খুলে পড়া যায় -->
+          <details v-if="sections.length" class="group mt-6 text-left">
+            <summary class="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border-2 border-blue/30 bg-white px-4 py-1.5 font-semibold text-blue hover:bg-surface [&::-webkit-details-marker]:hidden">
+              <span class="group-open:hidden">পুরো চিঠি পড়ুন</span>
+              <span class="hidden group-open:inline">চিঠি গুটিয়ে রাখুন</span>
+            </summary>
+            <div class="mt-5 space-y-5">
+              <div v-for="s in sections" :key="s.title">
+                <h3 class="!text-lg text-blue">{{ s.title }}</h3>
+                <p v-for="(p, i) in s.paragraphs" :key="i" class="mt-1 text-navy/90">{{ p }}</p>
+              </div>
+            </div>
+          </details>
         </figure>
       </Reveal>
-
-      <div v-if="sections.length" class="mx-auto mt-12 max-w-3xl space-y-8">
-        <div v-for="s in sections" :key="s.title">
-          <h3 class="text-blue">{{ s.title }}</h3>
-          <p v-for="(p, i) in s.paragraphs" :key="i" class="mt-2 text-lg text-navy/90">{{ p }}</p>
-        </div>
-      </div>
     </div>
   </section>
 </template>
@@ -59,7 +64,7 @@ const sections = founder.sections.map((s) => ({ ...s, paragraphs: s.paragraphs.f
 /* রুল টানা চিঠির কাগজ */
 .letter {
   background-color: #fff;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 43px, rgba(6, 79, 128, 0.07) 43px 44px);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 35px, rgba(6, 79, 128, 0.05) 35px 36px);
 }
 /* ডাকটিকিটের ছিদ্র-কাটা কিনারা */
 .stamp {

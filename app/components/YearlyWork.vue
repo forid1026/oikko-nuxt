@@ -64,11 +64,27 @@ function onKey(e: KeyboardEvent) {
             <span class="font-semibold text-green-700">{{ formatBn(total) }}</span> জন</span>।
         </p>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <NuxtLink v-for="p in items" :key="p.path" :to="p.path" class="card card-hover flex flex-col gap-2 p-5">
-            <span class="self-start rounded-full px-3 py-1 text-sm font-semibold" :class="categories[p.category].badge">{{ p.categoryLabel }}</span>
-            <h3 class="text-blue">{{ p.title }}</h3>
-            <p class="line-clamp-2 text-navy/80">{{ p.summary }}</p>
+        <!-- একটিমাত্র কার্যক্রম হলে চওড়া কার্ড, দুটি হলে দুই কলাম: সারিতে ফাঁকা জায়গা থাকে না -->
+        <div class="mt-6 grid gap-5" :class="items.length === 1 ? 'mx-auto max-w-3xl' : items.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'">
+          <NuxtLink
+            v-for="p in items"
+            :key="p.path"
+            :to="p.path"
+            class="card card-hover group flex flex-col overflow-hidden"
+            :class="{ 'md:flex-row': items.length === 1 }"
+          >
+            <CoverImage
+              v-if="p.cover"
+              :src="p.cover"
+              :alt="`${p.title} কার্যক্রমের ছবি`"
+              sizes="sm:100vw md:50vw lg:400px"
+              :class="{ 'md:w-1/2 md:shrink-0': items.length === 1 }"
+            />
+            <div class="flex flex-col justify-center gap-2 p-5">
+              <span class="self-start rounded-full px-3 py-1 text-sm font-semibold" :class="categories[p.category].badge">{{ p.categoryLabel }}</span>
+              <h3 class="text-blue group-hover:underline">{{ p.title }}</h3>
+              <p class="line-clamp-2 text-navy/80">{{ p.summary }}</p>
+            </div>
           </NuxtLink>
         </div>
 

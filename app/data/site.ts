@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+
 // সংগঠনের মূল তথ্য: এক জায়গায় রাখা হয়েছে, যাতে বদলাতে হলে শুধু এখানেই বদলাতে হয়।
 
 export interface NavItem {
@@ -5,7 +7,7 @@ export interface NavItem {
   to: string
 }
 
-export const site = {
+export const site = reactive({
   name: 'ঐক্য',
   nameEn: 'Oikko',
   tagline: '২০১৫ থেকে মানবতার পাশে',
@@ -13,7 +15,7 @@ export const site = {
     'ঐক্য একটি অলাভজনক স্বেচ্ছাসেবী সংগঠন। ২০১৫ সাল থেকে আমরা সারা বাংলাদেশে সুবিধাবঞ্চিত মানুষের পাশে আছি।',
   url: 'https://oikko-awo.com', // TODO: ডোমেইন চূড়ান্ত হলে নিশ্চিত করুন
   domain: 'oikko-awo.com',
-  foundedYear: 2015,
+  foundedYear: 2015 as number,
   // সরকারি নিবন্ধন নম্বর (থাকলে লিখুন, যেমন: 'সমাজসেবা অধিদপ্তর নিবন্ধন নং ...')। খালি থাকলে কোথাও দেখানো হয় না।
   registration: '' as string,
   address: 'তেঁতুলিয়া, পঞ্চগড়, বাংলাদেশ',
@@ -27,14 +29,12 @@ export const site = {
   facebookGroup: 'https://www.facebook.com/groups/oikko.awo/',
   logo: '/logo.png', // TODO: public/logo.png ফাইলটি বসান
   // ডিফল্ট শেয়ার-ছবি। TODO: চাইলে ১২০০×৬৩০ আকারের আলাদা ছবি public/og-default.png বানিয়ে এখানে বদলান
-  ogImage: '/logo.png',
-  // TODO: Formspree-তে ফর্ম বানিয়ে আপনার ID বসান (README দেখুন)। [YOUR_ID] থাকলে ফর্ম পাঠাবে না।
-  formspreeEndpoint: 'https://formspree.io/f/[YOUR_ID]',
+  ogImage: '/og.jpg', // শেয়ার করলে যে ছবি দেখায় (১২০০×৬৩০)
   stats: {
     people: 3000,
     members: 100,
   },
-} as const
+})
 
 /** header-এর মেনু: বড় পর্দায় এক সারিতে, ছোট পর্দায় নিচে নামা তালিকায় */
 export const navItems: NavItem[] = [

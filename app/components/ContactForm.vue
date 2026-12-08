@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// পাঠানোর পথ composables/useFormSubmit.ts-এ (Formspree, না থাকলে ইমেইল অ্যাপ)।
+// পাঠানোর পথ composables/useFormSubmit.ts-এ (oikko-api: POST /v1/contact)।
 const form = reactive({ name: '', contact: '', subject: '', message: '', _gotcha: '' })
 const errors = reactive<Record<'name' | 'contact' | 'subject' | 'message', string>>({ name: '', contact: '', subject: '', message: '' })
-const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
+const { status, mailtoHref, messageText, errorText, send, reset } = useFormSubmit()
 
 function validate() {
   errors.name = form.name.trim().length < 2 ? 'অনুগ্রহ করে আপনার নাম লিখুন।' : ''
@@ -19,12 +19,15 @@ function validate() {
 
 function submit() {
   if (!validate()) return
-  send(form.subject.trim(), { 'নাম': form.name, 'যোগাযোগ': form.contact, 'বিষয়': form.subject, 'বার্তা': form.message }, form._gotcha)
+  send(form.subject.trim(), { 'নাম': form.name, 'যোগাযোগ': form.contact, 'বিষয়': form.subject, 'বার্তা': form.message }, form._gotcha, {
+    path: '/contact',
+    body: { name: form.name, contact: form.contact, subject: form.subject, message: form.message },
+  })
 }
 </script>
 
 <template>
-  <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
+  <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" :error-text="errorText" @reset="reset" />
 
   <form v-else class="card space-y-4 p-5 md:p-7" novalidate @submit.prevent="submit">
     <div>

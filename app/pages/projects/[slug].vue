@@ -1,29 +1,28 @@
 <script setup lang="ts">
 import { categories } from '~/data/categories'
-import type { LightboxItem, ProjectItem } from '~/types/project'
+import type { LightboxItem, ProjectDetail, ProjectItem } from '~/types/project'
 
 const route = useRoute()
 const slug = String(route.params.slug)
 
-const { data: page } = await useAsyncData(`project-${slug}`, () =>
-  queryCollection('projects').path(`/projects/${slug}`).first(),
-)
+// lazy: পাতা আগে খোলে, লেখা আসা পর্যন্ত skeleton (SSR/prerender-এ ডাটা আগেই থাকে)
+const { data: page, status, error } = await useLazyAsyncData(`project-${slug}`, () => apiGet<ProjectDetail>(`/projects/${slug}`))
 // slug না মিললে ৪০৪
-if (!page.value) {
-  throw createError({ statusCode: 404, statusMessage: 'কার্যক্রমটি পাওয়া যায়নি', fatal: true })
-}
+const notFound = () => createError({ statusCode: 404, statusMessage: 'কার্যক্রমটি পাওয়া যায়নি', fatal: true })
+if (import.meta.server && (error.value || (status.value === 'success' && !page.value))) throw notFound()
+watch(error, (e) => e && showError(notFound()))
 
-const { data: all } = await useAsyncData('projects-all', () => queryCollection('projects').order('order', 'ASC').all())
+const { data: all } = await useLazyAsyncData('projects-all', () => apiGet<ProjectItem[]>('/projects'))
 const projects = computed(() => (all.value ?? []) as ProjectItem[])
 
 const meta = computed(() => categories[page.value!.category])
 
 // প্রতিটি কার্যক্রমের নিজস্ব title, description ও og:image (cover)
 usePageSeo({
-  title: page.value.title,
-  description: page.value.summary,
-  image: page.value.cover,
-  path: page.value.path,
+  title: () => page.value?.seo?.metaTitle || page.value?.title || 'কার্যক্রম',
+  description: () => page.value?.seo?.metaDescription || page.value?.summary || '',
+  image: () => page.value?.cover ?? undefined,
+  path: `/projects/${slug}`,
 })
 
 const infoCards = computed(() => [
@@ -60,7 +59,8 @@ const nextProject = computed(() =>
 </script>
 
 <template>
-  <div v-if="page" class="pb-24 lg:pb-0">
+  <DetailSkeleton v-if="!page" />
+  <div v-else class="pb-24 lg:pb-0">
     <div class="container-page py-4">
       <Breadcrumb :items="[{ label: 'হোম', to: '/' }, { label: 'কার্যক্রম', to: '/projects' }, { label: page.title }]" />
     </div>
@@ -68,7 +68,7 @@ const nextProject = computed(() =>
     <!-- Hero -->
     <section class="relative isolate min-h-[22rem] overflow-hidden bg-blue text-white md:min-h-[26rem]">
       <div class="img-overlay absolute inset-0">
-        <CoverImage :src="page.cover" :alt="`${page.title} কার্যক্রমের ছবি`" :category="page.category" ratio="auto" eager sizes="100vw" class="h-full" />
+        <CoverImage :src="page.cover" :alt="`${page.title} কার্যক্রমের ছবি`" :category="page.category" ratio="auto" eager sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw" class="h-full" />
       </div>
       <div class="container-page relative z-10 flex min-h-[22rem] flex-col justify-end py-10 md:min-h-[26rem]">
         <div class="mb-4 flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ const nextProject = computed(() =>
         <div class="lg:col-span-2">
           <p class="text-xl text-navy/90">{{ page.summary }}</p>
 
-          <ContentRenderer :value="page" class="prose-oikko mt-6" />
+          <div v-if="page.content" class="prose-oikko mt-6" v-html="page.content" />
 
           <div v-if="isFilled(page.goal)" class="card mt-10 border-l-4 border-blue p-6">
             <h2 class="!text-xl">আমাদের লক্ষ্য</h2>

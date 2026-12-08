@@ -6,7 +6,7 @@ const router = useRouter()
 const type = ref<JoinType['key']>('volunteer')
 const form = reactive({ name: '', contact: '', area: '', note: '', _gotcha: '' })
 const errors = reactive({ name: '', contact: '', area: '' })
-const { status, mailtoHref, messageText, send, reset } = useFormSubmit()
+const { status, mailtoHref, messageText, errorText, send, reset } = useFormSubmit()
 
 function fromRoute() {
   const found = joinTypes.find((t) => t.key === route.query.type)
@@ -30,6 +30,7 @@ function submit() {
     `যুক্ত হতে চাই: ${selected.value.title}`,
     { 'ধরন': selected.value.title, 'নাম': form.name, 'যোগাযোগ': form.contact, 'এলাকা': form.area, 'বার্তা': form.note },
     form._gotcha,
+    { path: '/join', body: { type: type.value, name: form.name, contact: form.contact, area: form.area, note: form.note } },
   )
 }
 </script>
@@ -51,7 +52,7 @@ function submit() {
     </div>
 
     <div class="mx-auto mt-8 max-w-2xl">
-      <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" @reset="reset" />
+      <FormResult v-if="status === 'sent' || status === 'mailto' || status === 'error'" :status="status" :mailto-href="mailtoHref" :message-text="messageText" :error-text="errorText" @reset="reset" />
       <form v-else class="card space-y-4 p-5 md:p-7" novalidate @submit.prevent="submit">
         <h2 class="!text-2xl">{{ selected.title }}</h2>
         <p class="text-navy/80">{{ selected.text }}</p>
